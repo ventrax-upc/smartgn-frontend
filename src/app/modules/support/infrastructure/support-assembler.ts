@@ -135,6 +135,8 @@ export class VisitAssembler {
       requestedWindowEnd: resource.requestedWindowEnd,
       status: resource.status,
       completedAt: resource.completedAt,
+      correctiveOfVisitId: resource.correctiveOfVisitId,
+      correctiveReason: resource.correctiveReason,
     });
   }
 

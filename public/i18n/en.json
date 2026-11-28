@@ -258,14 +258,12 @@
   "ui": {
     "recoveryEmailInstructions": "Enter the email registered with SmartGN.",
     "recoverySendCode": "Send code",
-    "recoveryCodeInstructions": "Check your inbox and enter the six-digit code.",
+    "recoveryCodeInstructions": "If your account is eligible, check your inbox for the six-digit code.",
     "recoveryCodeLabel": "Six-digit code",
     "recoveryVerifyCode": "Verify code",
     "recoveryRequestAnotherCode": "Request another code",
     "recoveryPasswordInstructions": "Enter and confirm your new password.",
     "recoverySaveAndSignIn": "Save and sign in",
-    "recoveryEmailNotRegistered": "This email is not registered.",
-    "recoveryAccountInactive": "This account is inactive. Activate it before resetting the password.",
     "recoveryCodeInvalid": "The code is incorrect or expired.",
     "recoverySingleUseCode": "Single-use recovery codes",
     "inactive": "Inactive",
@@ -447,6 +445,8 @@
     "forgotPassword": "Forgot password?",
     "from": "From",
     "fullName": "Full name",
+    "deviceReportedLeak": "Device-reported leak",
+    "deviceActuationFailed": "Autonomous actuation failure",
     "gasPresence": "Gas presence",
     "goToSignIn": "Go to sign in",
     "grantAccess": "Grant access",
@@ -930,5 +930,32 @@
         }
       }
     }
-  }
+  },
+  "valveReport": {
+    "title": "Device report",
+    "measuredAt": "Measured at",
+    "leak": "Leak detected",
+    "position": "Observed valve position",
+    "actuation": "Autonomous actuation reported",
+    "result": "Reported result",
+    "yes": "Yes",
+    "no": "No",
+    "open": "Open",
+    "closed": "Closed",
+    "unreported": "Unreported",
+    "SUCCEEDED": "Succeeded",
+    "FAILED": "Failed",
+    "UNKNOWN": "Unknown",
+    "guidance": "A closed valve does not confirm the area is safe. Follow the emergency instructions if you suspect a leak."
+  },
+  "correctiveVisit": {
+    "title": "Coordinate corrective visit",
+    "reason": "Reason for corrective review"
+  },
+  "installationReview": {
+    "action": "Coordinate corrective review",
+    "reason": "Reason for review",
+    "created": "Corrective review scheduled"
+  },
+  "ticketSafetyCritical": "This ticket concerns a critical safety incident"
 }

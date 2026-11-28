@@ -258,14 +258,12 @@
   "ui": {
     "recoveryEmailInstructions": "Ingresa el correo registrado en SmartGN.",
     "recoverySendCode": "Enviar código",
-    "recoveryCodeInstructions": "Revisa tu correo e ingresa el código de seis dígitos.",
+    "recoveryCodeInstructions": "Si tu cuenta puede recuperarse, revisa tu bandeja de entrada para obtener el código de seis dígitos.",
     "recoveryCodeLabel": "Código de seis dígitos",
     "recoveryVerifyCode": "Verificar código",
     "recoveryRequestAnotherCode": "Solicitar otro código",
     "recoveryPasswordInstructions": "Ingresa y confirma tu nueva contraseña.",
     "recoverySaveAndSignIn": "Guardar e iniciar sesión",
-    "recoveryEmailNotRegistered": "Este correo no está registrado.",
-    "recoveryAccountInactive": "La cuenta está inactiva. Actívala antes de restablecer la contraseña.",
     "recoveryCodeInvalid": "El código es incorrecto o ha vencido.",
     "recoverySingleUseCode": "Códigos de recuperación de un solo uso",
     "inactive": "Inactivo",
@@ -447,6 +445,8 @@
     "forgotPassword": "¿Olvidaste tu contraseña?",
     "from": "Desde",
     "fullName": "Nombre completo",
+    "deviceReportedLeak": "Fuga reportada por el dispositivo",
+    "deviceActuationFailed": "Fallo de actuación autónoma",
     "gasPresence": "Presencia de gas",
     "goToSignIn": "Ir al inicio de sesión",
     "grantAccess": "Conceder acceso",
@@ -930,5 +930,32 @@
         }
       }
     }
-  }
+  },
+  "valveReport": {
+    "title": "Reporte del dispositivo",
+    "measuredAt": "Fecha de medición",
+    "leak": "Fuga detectada",
+    "position": "Posición observada de la válvula",
+    "actuation": "Actuación autónoma reportada",
+    "result": "Resultado reportado",
+    "yes": "Sí",
+    "no": "No",
+    "open": "Abierta",
+    "closed": "Cerrada",
+    "unreported": "Sin reporte",
+    "SUCCEEDED": "Exitosa",
+    "FAILED": "Fallida",
+    "UNKNOWN": "Desconocido",
+    "guidance": "Una válvula cerrada no confirma que el área sea segura. Sigue las instrucciones de emergencia si sospechas una fuga."
+  },
+  "correctiveVisit": {
+    "title": "Coordinar visita correctiva",
+    "reason": "Motivo de la revisión correctiva"
+  },
+  "installationReview": {
+    "action": "Coordinar revisión correctiva",
+    "reason": "Motivo de la revisión",
+    "created": "Revisión correctiva coordinada"
+  },
+  "ticketSafetyCritical": "Este ticket corresponde a un incidente crítico de seguridad"
 }

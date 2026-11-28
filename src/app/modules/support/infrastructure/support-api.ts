@@ -199,8 +199,14 @@ export class SupportApi {
     );
   }
 
-  requestVisit(ticketId: string, input: VisitInputResource): Observable<Visit> {
-    return this.http.post<VisitResource>(`${this.url}/tickets/${ticketId}/visits`, input).pipe(
+  requestVisit(ticketId: string, input: VisitInputResource,
+               corrective?: { previousVisitId: string; reason: string }): Observable<Visit> {
+    const visitsUrl = `${this.url}/tickets/${ticketId}/visits`;
+    const request = corrective
+      ? this.http.post<VisitResource>(`${visitsUrl}/${corrective.previousVisitId}/corrective-review`,
+          { ...input, reason: corrective.reason })
+      : this.http.post<VisitResource>(visitsUrl, input);
+    return request.pipe(
       map((resource) => this.visitAssembler.toEntityFromResource(resource)),
       catchError((err) => throwError(() => this.toError(err, 'Could not request the visit.'))),
     );

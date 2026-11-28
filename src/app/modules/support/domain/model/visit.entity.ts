@@ -14,6 +14,8 @@ export class Visit implements BaseEntity {
   private readonly _requestedWindowEnd: string | null;
   private readonly _status: VisitStatus;
   private readonly _completedAt: string | null;
+  readonly correctiveOfVisitId: string | null;
+  readonly correctiveReason: string | null;
 
   constructor(props: {
     id: string;
@@ -22,6 +24,8 @@ export class Visit implements BaseEntity {
     requestedWindowEnd?: string | null;
     status: VisitStatus;
     completedAt?: string | null;
+    correctiveOfVisitId?: string | null;
+    correctiveReason?: string | null;
   }) {
     this._id = props.id;
     this._ticketId = props.ticketId;
@@ -29,6 +33,8 @@ export class Visit implements BaseEntity {
     this._requestedWindowEnd = props.requestedWindowEnd ?? null;
     this._status = props.status;
     this._completedAt = props.completedAt ?? null;
+    this.correctiveOfVisitId = props.correctiveOfVisitId ?? null;
+    this.correctiveReason = props.correctiveReason ?? null;
   }
 
   get id(): string {

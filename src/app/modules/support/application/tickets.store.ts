@@ -9,6 +9,7 @@ import { SupportApi } from '../infrastructure/support-api';
 export type TicketFilter = TicketStatus | 'ALL';
 
 export interface TicketDraft {
+  safetyCritical?: boolean;
   meterId: string;
   subject: string;
   message: string;
@@ -138,6 +139,7 @@ export class TicketsStore {
         meterId: input.meterId,
         subject: input.subject,
         description: input.message,
+        safetyCritical: input.safetyCritical,
       })
       .subscribe({
         next: (ticket) => {

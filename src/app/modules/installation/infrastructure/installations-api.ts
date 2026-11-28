@@ -40,6 +40,15 @@ export class InstallationsApi {
       );
   }
 
+  correctiveReview(installation: Installation, installerId: string, reason: string): Observable<Installation> {
+    return this.http.post<InstallationResource>(`${this.url}/${installation.id}/corrective-review`, {
+      installerId, reason, version: installation.version,
+    }).pipe(
+      map(resource => this.assembler.toEntityFromResource(resource)),
+      catchError(err => throwError(() => this.toError(err, 'Could not coordinate the corrective review.'))),
+    );
+  }
+
   cancel(id: string, version: number, reason: string): Observable<Installation> {
     return this.http
       .post<InstallationResource>(`${this.url}/${id}/cancel`, { version, reason })

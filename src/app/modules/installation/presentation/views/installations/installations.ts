@@ -83,6 +83,23 @@ export class InstallationsPage implements OnInit {
     });
   }
 
+  protected readonly reviewing = signal<string | null>(null);
+
+  protected reviewInstallers(installation: Installation) {
+    return this.availableInstallers().filter(candidate =>
+      candidate.id !== installation.installerId && Boolean(candidate.accreditationCode?.trim()),
+    );
+  }
+
+  protected correctiveReview(installation: Installation, installerId: string, reason: string): void {
+    if (!installerId || !reason.trim() || this.saving()) return;
+    this.store.correctiveReview(installation, installerId, reason.trim(), () => {
+      this.reviewing.set(null);
+      this.success.set('installationReview.created');
+      this.installersStore.load();
+    });
+  }
+
   protected start(installation: Installation): void {
     this.store.changeStatus(installation, 'IN_PROGRESS', {
       onSuccess: () => this.success.set('ui.installationMovedToInProgress'),

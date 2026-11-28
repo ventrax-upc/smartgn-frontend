@@ -53,12 +53,7 @@ export class ForgotPassword {
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
-        const errors: Record<number, string> = {
-          404: 'ui.recoveryEmailNotRegistered',
-          409: 'ui.recoveryAccountInactive',
-          429: 'apiErrors.rateLimited',
-        };
-        this.error.set(errors[err.status] ?? 'ui.couldNotRequestThePasswordReset');
+        this.error.set(err.status === 429 ? 'apiErrors.rateLimited' : 'ui.couldNotRequestThePasswordReset');
         this.loading.set(false);
       },
     });

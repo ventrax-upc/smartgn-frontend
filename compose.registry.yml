@@ -29,8 +29,8 @@ services:
     build: !reset null
     ports: !reset []
     restart: unless-stopped
-  billing:
-    image: "${SMARTGN_DOCKERHUB_NAMESPACE:?Set SMARTGN_DOCKERHUB_NAMESPACE}/smartgn:${SMARTGN_IMAGE_TAG:?Set SMARTGN_IMAGE_TAG}-billing"
+  payments:
+    image: "${SMARTGN_DOCKERHUB_NAMESPACE:?Set SMARTGN_DOCKERHUB_NAMESPACE}/smartgn:${SMARTGN_IMAGE_TAG:?Set SMARTGN_IMAGE_TAG}-payments"
     build: !reset null
     ports: !reset []
     environment:
@@ -71,3 +71,4 @@ services:
     restart: unless-stopped
   frontend:
     image: "${SMARTGN_DOCKERHUB_NAMESPACE:?Set SMARTGN_DOCKERHUB_NAMESPACE}/smartgn:${SMARTGN_IMAGE_TAG:?Set SMARTGN_IMAGE_TAG}-frontend"
+    build: !reset null

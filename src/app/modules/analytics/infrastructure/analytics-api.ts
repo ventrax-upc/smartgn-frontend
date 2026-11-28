@@ -48,6 +48,11 @@ export interface Alert {
   status: string;
   statusLabel: string;
   instructions: string;
+  measuredAt?: string;
+  leakDetected?: boolean | null;
+  observedValveOpen?: boolean | null;
+  autonomousActuationReported?: boolean | null;
+  autonomousActuationResult?: 'SUCCEEDED' | 'FAILED' | 'UNKNOWN' | null;
   createdAt: string;
 }
 
