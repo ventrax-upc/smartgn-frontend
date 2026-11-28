@@ -122,6 +122,28 @@
                 <td class="cell-muted">{{ installation.createdAt | date: 'dd MMM yyyy' : undefined : lang() }}</td>
                 <td>
                   <div class="row-actions">
+                    @if (installation.status === 'IN_PROGRESS' || installation.status === 'COMPLETED') {
+                      <button class="btn btn-secondary btn-sm" type="button" [disabled]="saving()"
+                              (click)="reviewing.set(reviewing() === installation.id ? null : installation.id)">
+                        {{ 'installationReview.action' | translate }}
+                      </button>
+                    }
+                    @if (reviewing() === installation.id) {
+                      <form (submit)="$event.preventDefault(); correctiveReview(installation, reviewInstaller.value, reviewReason.value)">
+                        <label [for]="'review-installer-' + installation.id">{{ 'ui.selectInstaller' | translate }}</label>
+                        <select #reviewInstaller [id]="'review-installer-' + installation.id" required>
+                          <option value="">{{ 'ui.selectInstaller' | translate }}</option>
+                          @for (candidate of reviewInstallers(installation); track candidate.id) {
+                            <option [value]="candidate.id">{{ candidate.fullName }} · {{ candidate.accreditationCode }}</option>
+                          }
+                        </select>
+                        <label [for]="'review-reason-' + installation.id">{{ 'installationReview.reason' | translate }}</label>
+                        <textarea #reviewReason [id]="'review-reason-' + installation.id" maxlength="500" required></textarea>
+                        <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">
+                          {{ 'installationReview.action' | translate }}
+                        </button>
+                      </form>
+                    }
                     @if (installation.canStart) {
                       <button class="btn btn-primary btn-sm" type="button" (click)="start(installation)">
                         <mat-icon>play_arrow</mat-icon>

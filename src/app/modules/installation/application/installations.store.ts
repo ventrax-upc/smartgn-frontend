@@ -111,6 +111,22 @@ export class InstallationsStore {
     });
   }
 
+  correctiveReview(installation: Installation, installerId: string, reason: string, onSuccess: () => void): void {
+    this.savingSignal.set(true);
+    this.errorSignal.set(null);
+    this.api.correctiveReview(installation, installerId, reason).subscribe({
+      next: updated => {
+        this.replace(updated);
+        this.savingSignal.set(false);
+        onSuccess();
+      },
+      error: err => {
+        this.savingSignal.set(false);
+        this.errorSignal.set(this.messageFrom(err));
+      },
+    });
+  }
+
   private replace(updated: Installation): void {
     this.itemsSignal.update((items) =>
       items.map((item) => (item.id === updated.id ? updated : item)),

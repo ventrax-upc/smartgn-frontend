@@ -60,6 +60,7 @@ export class TicketDetailPage implements OnInit {
   protected readonly visitForm = new FormGroup({
     requestedWindowStart: new FormControl('', [Validators.required]),
     requestedWindowEnd: new FormControl('', [Validators.required]),
+    correctiveReason: new FormControl('', [Validators.maxLength(500)]),
   });
   protected readonly ratingForm = new FormGroup({
     score: new FormControl(5, [Validators.required, Validators.min(1), Validators.max(5)]),
@@ -67,6 +68,21 @@ export class TicketDetailPage implements OnInit {
   });
   protected readonly showPhotoForm = signal(false);
   protected readonly showVisitForm = signal(false);
+  protected readonly correctiveVisitId = signal<string | null>(null);
+
+  protected canRequestCorrective(visit: Visit): boolean {
+    return !this.visits().some(candidate => candidate.correctiveOfVisitId === visit.id);
+  }
+
+  protected openVisitForm(previousVisitId: string | null = null): void {
+    this.correctiveVisitId.set(previousVisitId);
+    this.visitForm.reset();
+    this.visitForm.controls.correctiveReason.setValidators(
+      previousVisitId ? [Validators.required, Validators.maxLength(500)] : [Validators.maxLength(500)],
+    );
+    this.visitForm.controls.correctiveReason.updateValueAndValidity();
+    this.showVisitForm.set(true);
+  }
   protected readonly showRatingForm = signal(false);
 
   protected readonly diagnosisForm = new FormGroup({
@@ -155,7 +171,13 @@ export class TicketDetailPage implements OnInit {
       return;
     }
 
-    this.visitsStore.requestVisit(current.id, start, end, {
+    const previousVisitId = this.correctiveVisitId();
+    const reason = value.correctiveReason?.trim() ?? '';
+    if (previousVisitId && !reason) {
+      this.visitForm.controls.correctiveReason.setErrors({ required: true });
+      return;
+    }
+    this.visitsStore.requestVisit(current.id, new Date(start).toISOString(), new Date(end).toISOString(), {
       onSuccess: () => {
         this.showVisitForm.set(false);
         this.visitForm.reset({ requestedWindowStart: '', requestedWindowEnd: '' });
@@ -163,7 +185,7 @@ export class TicketDetailPage implements OnInit {
         this.visitsStore.loadForTicket(current.id);
         this.success.set('ui.visitRequestedOurTeamWillConfirmThe');
       },
-    });
+    }, previousVisitId ? { previousVisitId, reason } : undefined);
   }
 
   protected setTechnician(visitId: string, technicianId: string): void {

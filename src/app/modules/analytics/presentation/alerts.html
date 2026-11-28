@@ -51,6 +51,17 @@
                 <div><dt>{{ 'ui.reading' | translate }}</dt><dd>{{ alert.measuredValue | number: undefined : lang() }}</dd></div>
                 <div><dt>{{ 'ui.threshold' | translate }}</dt><dd>{{ alert.threshold | number: undefined : lang() }}</dd></div>
               </dl>
+              @if (alert.leakDetected != null || alert.observedValveOpen != null || alert.autonomousActuationReported != null || alert.autonomousActuationResult != null) {
+                <h3>{{ 'valveReport.title' | translate }}</h3>
+                <dl class="alert-facts">
+                  <div><dt>{{ 'valveReport.measuredAt' | translate }}</dt><dd>{{ alert.measuredAt | date:'medium':undefined:lang() }}</dd></div>
+                  <div><dt>{{ 'valveReport.leak' | translate }}</dt><dd>{{ (alert.leakDetected == null ? 'valveReport.unreported' : alert.leakDetected ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
+                  <div><dt>{{ 'valveReport.position' | translate }}</dt><dd>{{ (alert.observedValveOpen == null ? 'valveReport.unreported' : alert.observedValveOpen ? 'valveReport.open' : 'valveReport.closed') | translate }}</dd></div>
+                  <div><dt>{{ 'valveReport.actuation' | translate }}</dt><dd>{{ (alert.autonomousActuationReported == null ? 'valveReport.unreported' : alert.autonomousActuationReported ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
+                  <div><dt>{{ 'valveReport.result' | translate }}</dt><dd>{{ ('valveReport.' + (alert.autonomousActuationResult ?? 'unreported')) | translate }}</dd></div>
+                </dl>
+                <p>{{ 'valveReport.guidance' | translate }}</p>
+              }
               @if (alert.condition) {
                 <h3>{{ 'ui.alertCondition' | translate }}</h3>
                 <p>{{ alert.condition }}</p>

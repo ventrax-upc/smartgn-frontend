@@ -10,6 +10,7 @@ services:
     image: ${SMARTGN_FRONTEND_IMAGE:-smartgn-frontend:local}
     environment:
       SMARTGN_GATEWAY_UPSTREAM: "${SMARTGN_GATEWAY_UPSTREAM:-api-gateway:8000}"
+      SMARTGN_GATEWAY_SCHEME: "${SMARTGN_GATEWAY_SCHEME:-http}"
       SMARTGN_DNS_RESOLVER: "${SMARTGN_DNS_RESOLVER:-127.0.0.11}"
     ports:
       - "${SMARTGN_FRONTEND_BIND:-127.0.0.1}:${SMARTGN_FRONTEND_PORT:-4200}:80"

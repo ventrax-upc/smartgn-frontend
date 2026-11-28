@@ -102,11 +102,14 @@ export class VisitsStore {
     requestedWindowStart: string,
     requestedWindowEnd: string,
     callbacks?: StoreCallbacks<Visit>,
+    corrective?: { previousVisitId: string; reason: string },
   ): void {
     this.savingSignal.set(true);
-    this.api
-      .requestVisit(ticketId, { requestedWindowStart, requestedWindowEnd })
-      .subscribe({
+    const input = { requestedWindowStart, requestedWindowEnd };
+    const request = corrective
+      ? this.api.requestVisit(ticketId, input, corrective)
+      : this.api.requestVisit(ticketId, input);
+    request.subscribe({
         next: (visit) => {
           this.merge([visit]);
           this.updateTicketStatus(ticketId, 'VISIT_REQUESTED', null);
@@ -229,6 +232,8 @@ export class VisitsStore {
               requestedWindowEnd: visit.requestedWindowEnd,
               status,
               completedAt: completedAt ?? visit.completedAt,
+              correctiveOfVisitId: visit.correctiveOfVisitId,
+              correctiveReason: visit.correctiveReason,
             })
           : visit,
       ),

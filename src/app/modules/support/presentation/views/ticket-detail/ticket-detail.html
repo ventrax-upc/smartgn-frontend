@@ -228,6 +228,14 @@
                   </div>
                   <div class="cell-muted">
                     {{ 'ui.window' | translate }}
+                    @if (visit.correctiveReason) {
+                      <p>{{ 'correctiveVisit.reason' | translate }} · {{ visit.correctiveReason }}</p>
+                    }
+                    @if (isSuperAdmin() && current.status === 'RESOLVED' && visit.isCompleted && canRequestCorrective(visit)) {
+                      <button class="btn btn-secondary btn-sm" type="button" (click)="openVisitForm(visit.id)">
+                        {{ 'correctiveVisit.title' | translate }}
+                      </button>
+                    }
                     @if (visit.requestedWindowStart) {
                       {{ visit.requestedWindowStart | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}
                     } @else {
@@ -345,15 +353,23 @@
 
           @if (visitAccess() === 'allowed' && !current.isClosed && !hasOpenVisit()) {
             <div class="divider"></div>
-            <button class="btn btn-secondary" type="button" (click)="showVisitForm.set(true)"><mat-icon>event</mat-icon> {{ 'ui.requestAVisit' | translate }}</button>
+            @if (current.isOpen) {
+              <button class="btn btn-secondary" type="button" (click)="openVisitForm()"><mat-icon>event</mat-icon> {{ 'ui.requestAVisit' | translate }}</button>
+            }
             @if (showVisitForm()) {
               <ng-template appFormDialog (dismissed)="showVisitForm.set(false)">
                 <section class="secondary-form-dialog">
-                  <h2 id="secondary-form-title">{{ 'ui.requestAVisit' | translate }}</h2>
+                  <h2 id="secondary-form-title">{{ (correctiveVisitId() ? 'correctiveVisit.title' : 'ui.requestAVisit') | translate }}</h2>
                   @if (error(); as message) {
                     <div class="alert alert-error" role="alert">{{ message | translate }}</div>
                   }
                   <form [formGroup]="visitForm" (ngSubmit)="requestVisit()">
+                    @if (correctiveVisitId()) {
+                      <div class="field">
+                        <label for="corrective-visit-reason">{{ 'correctiveVisit.reason' | translate }}</label>
+                        <textarea id="corrective-visit-reason" formControlName="correctiveReason" required maxlength="500"></textarea>
+                      </div>
+                    }
                     <div class="field">
                       <label for="visit-start">{{ 'ui.windowStart' | translate }}</label>
                       <input id="visit-start" type="datetime-local" formControlName="requestedWindowStart" />

@@ -45,6 +45,7 @@ export class TicketsPage implements OnInit {
   protected readonly form = new FormGroup({
     meterId: new FormControl('', [Validators.required]),
     subject: new FormControl('', [Validators.required, Validators.maxLength(180)]),
+    safetyCritical: new FormControl(false, { nonNullable: true }),
     message: new FormControl('', [Validators.required, Validators.maxLength(4000)]),
   });
 
@@ -96,6 +97,7 @@ export class TicketsPage implements OnInit {
         meterId: value.meterId ?? '',
         subject: value.subject?.trim() ?? '',
         message: value.message?.trim() ?? '',
+        safetyCritical: value.safetyCritical,
       },
       {
         onSuccess: (ticket) => {

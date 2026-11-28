@@ -156,6 +156,10 @@
               }
             </div>
 
+            <label>
+              <input type="checkbox" formControlName="safetyCritical" />
+              {{ 'ticketSafetyCritical' | translate }}
+            </label>
             <div class="form-actions">
               <button class="btn btn-secondary" type="button" (click)="cancelForm()"><mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}</button>
               <button class="btn btn-primary" type="submit" [disabled]="saving()">

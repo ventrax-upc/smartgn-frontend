@@ -19,6 +19,8 @@ export class AlertsPage implements OnInit {
     PRESSURE: 'ui.pressure',
     GAS_PRESENCE: 'ui.gasPresence',
     VALVE_STATE: 'ui.valve',
+    LEAK_DETECTED: 'ui.deviceReportedLeak',
+    AUTONOMOUS_ACTUATION_FAILED: 'ui.deviceActuationFailed',
   };
 
   protected readonly lang = inject(LanguageService).lang;

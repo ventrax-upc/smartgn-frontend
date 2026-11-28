@@ -54,6 +54,7 @@ export interface TicketResource {
 }
 
 export interface TicketInputResource {
+  safetyCritical?: boolean;
   meterId: string;
   subject: string;
   description: string;
@@ -105,6 +106,8 @@ export interface VisitResource {
   requestedWindowEnd: string | null;
   status: VisitStatus;
   completedAt: string | null;
+  correctiveOfVisitId?: string | null;
+  correctiveReason?: string | null;
 }
 
 export interface VisitInputResource {
