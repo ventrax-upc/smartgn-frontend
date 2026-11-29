@@ -48,7 +48,7 @@ export class SubscriptionPage implements OnInit {
   }
 
   private reload(): void {
-    if (this.loading() || this.saving() || this.methodsStore.loading()) return;
+    if (this.loading() || this.saving() || this.showActivationForm() || this.methodsStore.loading()) return;
     this.store.load();
     this.methodsStore.load();
   }

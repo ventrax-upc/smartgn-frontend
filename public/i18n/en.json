@@ -321,6 +321,8 @@
     "actions": "Actions",
     "activateAccount": "Activate account",
     "activateYourAccount": "Activate your account",
+    "activationTokenInstructions": "Use the token you received by email to create your password.",
+    "expiredPurchaseActivation": "Did your purchase link expire? Request a code by email.",
     "activating": "Activating...",
     "activationLink": "Activation link",
     "activationToken": "Activation token",
