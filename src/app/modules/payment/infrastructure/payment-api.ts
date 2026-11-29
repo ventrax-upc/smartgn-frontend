@@ -147,9 +147,9 @@ export class PaymentApi {
 
   private toError(err: unknown, fallback: string): Error {
     const httpErr = err as
-      | { error?: { details?: string; message?: string }; message?: string; status?: number }
+      | { error?: { detail?: string; details?: string; message?: string }; message?: string; status?: number }
       | undefined;
-    const message = httpErr?.error?.details ?? httpErr?.error?.message ?? httpErr?.message ?? fallback;
+    const message = httpErr?.error?.detail ?? httpErr?.error?.details ?? httpErr?.error?.message ?? httpErr?.message ?? fallback;
     const error = new Error(message) as Error & { status?: number };
     error.status = httpErr?.status;
     return error;
