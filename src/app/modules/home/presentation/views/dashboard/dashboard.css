@@ -1,7 +1,12 @@
 @import '../../../../../shared/presentation/styles/page.css';
 
 .overview-header {
-  padding: 24px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0 0 1rem;
+  border-bottom: 1px solid var(--smartgn-border);
 }
 
 .header-copy {
@@ -43,84 +48,28 @@
   align-items: stretch;
 }
 
-.legend-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex: 0 0 auto;
+.summary-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
 }
 
-.donut-wrap {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+.summary-metrics > div {
+  padding: 12px;
+  border: 1px solid var(--smartgn-border);
+  border-radius: var(--smartgn-inner-card-radius);
 }
 
-.donut {
-  position: relative;
-  flex: 0 0 auto;
-  width: 132px;
-  height: 132px;
-}
-
-/* The ring is masked so the centre is truly transparent and shows the card behind it. */
-.donut-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 24px), #000 calc(100% - 23px));
-}
-
-.donut-hole {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.donut-total {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--smartgn-ink-strong);
-}
-
-.donut-caption {
-  font-size: 11px;
+.summary-metrics dt {
   color: var(--smartgn-muted);
 }
 
-.status-list {
-  flex: 1;
-  min-width: 140px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.status-list li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.status-name {
-  flex: 1;
-  color: var(--smartgn-ink);
-}
-
-.status-count {
-  font-weight: 650;
-  color: var(--smartgn-ink-strong);
+.summary-metrics dd {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .mini-stat {
@@ -138,4 +87,40 @@
 
 .ticket-link:hover {
   text-decoration: underline;
+}
+
+.overview-ticket { flex: none; border-radius: 999px; }
+.overview-page .btn-sm { border-radius: 999px; }
+.overview-page .stat-icon { width: 36px; height: 36px; border-radius: 50%; }
+.overview-page .stat-icon mat-icon { font-size: 20px; width: 20px; height: 20px; }
+.overview-page .stat-card:last-child .stat-icon { color: var(--smartgn-warning); background: var(--smartgn-warning-soft); }
+.subuser-preview { list-style: none; padding: 0; margin: 0; border: 1px solid var(--smartgn-border); border-radius: var(--smartgn-inner-card-radius); }
+.subuser-preview li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.65rem; padding: 0.6rem 0.75rem; }
+.subuser-preview li + li { border-top: 1px solid var(--smartgn-border); }
+.subuser-preview strong { overflow-wrap: anywhere; }
+.preview-avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: var(--smartgn-primary); background: var(--smartgn-primary-soft); }
+
+@media (max-width: 720px) {
+  .overview-page { gap: 1rem; }
+  .overview-header { flex-wrap: wrap; }
+  .overview-header .page-title { font-size: 1.35rem; }
+  .overview-page .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  .overview-page .stat-card { min-width: 0; padding: 0.85rem; }
+  .overview-page .stat-value { font-size: 1.65rem; }
+  .overview-page .panel-grid { gap: 1rem; }
+  .overview-page .card { padding: 1rem; }
+  .recent-ticket-table, .recent-ticket-table tbody { display: block; min-width: 0; }
+  .recent-ticket-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .recent-ticket-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.3rem 0.65rem;
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--smartgn-border);
+  }
+  .recent-ticket-table tbody tr:last-child { border-bottom: 0; }
+  .recent-ticket-table tbody td { padding: 0; border: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .recent-ticket-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .recent-ticket-table td:nth-child(3) { grid-column: 2; grid-row: 1; }
+  .recent-ticket-table td:nth-child(4) { grid-column: 2; grid-row: 2; }
 }

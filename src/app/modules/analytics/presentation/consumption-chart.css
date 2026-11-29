@@ -1,0 +1,76 @@
+.chart {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--smartgn-border);
+  border-radius: var(--smartgn-inner-card-radius);
+}
+
+figcaption { margin-bottom: 0.75rem; font-weight: 700; }
+figcaption span, .scale, .labels { color: var(--smartgn-muted); }
+.plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.5rem; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; height: 148px; padding: 4px 0; }
+svg { display: block; width: 100%; height: 156px; }
+.gridline { stroke: var(--smartgn-border-strong); vector-effect: non-scaling-stroke; }
+polyline { fill: none; stroke: var(--smartgn-chart); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.labels { display: flex; justify-content: space-between; gap: 0.6rem; }
+.labels span:last-child { text-align: end; }
+
+.plot-content { grid-column: 2; }
+.plot-area { position: relative; }
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--smartgn-muted);
+  pointer-events: none;
+}
+.chart-point {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  color: var(--smartgn-ink);
+  cursor: pointer;
+}
+.chart-point::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--smartgn-chart);
+}
+.chart-point:focus-visible {
+  outline: 2px solid var(--smartgn-primary);
+  outline-offset: -2px;
+}
+.point-tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--smartgn-border-strong);
+  border-radius: 8px;
+  background: var(--smartgn-surface-raised);
+  font: inherit;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.chart-point.tip-start .point-tooltip { left: 0; transform: none; }
+.chart-point.tip-end .point-tooltip { left: auto; right: 0; transform: none; }
+.chart-point.tip-above .point-tooltip { top: auto; bottom: 100%; }
+.chart-point:hover, .chart-point:focus-visible, .chart-point.tip-open { z-index: 2; }
+.chart-point:hover .point-tooltip, .chart-point:focus-visible .point-tooltip, .chart-point.tip-open .point-tooltip {
+  visibility: visible;
+}

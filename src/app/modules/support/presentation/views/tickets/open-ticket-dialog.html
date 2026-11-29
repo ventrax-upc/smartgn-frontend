@@ -1,0 +1,57 @@
+<ng-template appFormDialog (dismissed)="cancelled.emit()">
+  <section class="secondary-form-dialog">
+    <h2 id="secondary-form-title">{{ 'ui.openATicket' | translate }}</h2>
+    <p class="card-subtitle">
+      {{ 'ui.chooseTheAffectedSupplyPointAndDescribe' | translate }}
+    </p>
+
+    @if (error(); as message) {
+      <div class="alert alert-error" role="alert">{{ message | translate }}</div>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field">
+        <label id="ticket-meter-label">{{ 'ui.supplyPoint' | translate }}</label>
+        <mat-select smartgnSelect id="ticket-meter" aria-labelledby="ticket-meter-label" formControlName="meterId">
+          <mat-option value="">{{ 'ui.selectASupplyPoint' | translate }}</mat-option>
+          @for (meter of meters(); track meter.id) {
+            <mat-option [value]="meter.id">
+              {{ meter.displayName }}@if (meter.propertyName) { {{ meter.displayName ? ' · ' : '' }}{{ meter.propertyName }} }
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.controls.meterId.touched && form.controls.meterId.invalid) {
+          <span class="field-error">{{ 'ui.selectTheAffectedSupplyPoint' | translate }}</span>
+        }
+      </div>
+      <div class="field">
+        <label for="ticket-subject">{{ 'ui.subject' | translate }}</label>
+        <input id="ticket-subject" formControlName="subject" [placeholder]="'ui.deviceOffline' | translate" />
+        @if (form.controls.subject.touched && form.controls.subject.invalid) {
+          <span class="field-error">{{ 'ui.aShortSubjectIsRequired' | translate }}</span>
+        }
+      </div>
+      <div class="field">
+        <label for="ticket-message">{{ 'ui.description' | translate }}</label>
+        <textarea
+          id="ticket-message"
+          formControlName="message"
+          [placeholder]="'ui.describeTheIssueWhenItStartedAnd' | translate"
+        ></textarea>
+        @if (form.controls.message.touched && form.controls.message.invalid) {
+          <span class="field-error">{{ 'ui.describeTheIssue' | translate }}</span>
+        }
+      </div>
+
+      <label>
+        <input type="checkbox" formControlName="safetyCritical" />
+        {{ 'ticketSafetyCritical' | translate }}
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-secondary" type="button" (click)="cancelled.emit()"><mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}</button>
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">
+          <mat-icon>confirmation_number</mat-icon> {{ saving() ? ('ui.opening' | translate) : ('ui.openTicket' | translate) }}
+        </button>
+      </div>
+    </form>
+  </section>
+</ng-template>

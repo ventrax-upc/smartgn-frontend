@@ -6,7 +6,6 @@ import { LanguageService } from '../../../../../shared/application/language.serv
 import { TranslatePipe } from '@ngx-translate/core';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { PaymentsStore } from '../../../application/payments.store';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
@@ -14,7 +13,7 @@ import { PaymentOrder } from '../../../domain/model/payment-order.entity';
 
 @Component({
   selector: 'app-payments',
-  imports: [SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, CurrencyPipe, DatePipe, RouterLink, MatIcon],
+  imports: [SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, CurrencyPipe, DatePipe, MatIcon],
   templateUrl: './payments.html',
   styleUrl: './payments.css',
 })

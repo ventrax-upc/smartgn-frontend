@@ -1,39 +1,18 @@
-<!--
-  This renders the ToolbarContent component.
+<button class="skip-content" type="button" (click)="mainContent.focus()">
+  {{ 'shared.skipToContent' | translate }}
+</button>
 
-  We can use <app-toolbar-content /> here because:
-  1. ToolbarContent has a selector like: selector: 'app-toolbar-content'
-  2. Layout imports ToolbarContent in its @Component imports array.
+<app-toolbar-content [sidebarHidden]="sidebarHidden()" (sidebarToggled)="sidebarHidden.set(!sidebarHidden())" />
 
-  The class name is ToolbarContent, but the HTML tag comes from its selector.
-  Angular will replace this tag with the HTML from toolbar-content.html.
--->
-<app-toolbar-content />
-
-<!--
-  layout-body is a container used to organize the main layout structure.
-
-  In our design, the toolbar is at the top.
-  Below the toolbar, we need two main sections:
-  - sidebar on the left
-  - changing page content on the right
-
-  Similar to this structure:
-    ┌───────────────────────────────┐
-    │          toolbar              │
-    ├──────────────┬────────────────┤
-    │   sidebar    │    content     │
-    ┌───────────────────────────────┐
-    │           footer              │
-     ───────────────────────────────
-
-  This div groups the sidebar and the main content together,
-  so we can style them with CSS, for example using display: flex.
--->
 <div class="layout-body">
-  <app-sidebar-content />
+  @if (navigationOpen()) {
+    <div class="mobile-nav-backdrop" aria-hidden="true" (click)="navigationOpen.set(false); sidebar.focusMore()"></div>
+  }
+  <app-sidebar-content #sidebar [class.sidebar-collapsed]="sidebarHidden()" [menuOpen]="navigationOpen()"
+    (menuToggle)="navigationOpen.set(!navigationOpen())"
+    (menuClosed)="navigationOpen.set(false); sidebar.focusMore()" />
 
-  <main class="layout-content">
+  <main #mainContent class="layout-content" tabindex="-1">
     <router-outlet />
   </main>
 </div>

@@ -1,13 +1,14 @@
 /*
   Component is used to declare that this class is an Angular component.
 */
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
 /*
   RouterOutlet is used to render the current page inside the layout.
   For example, Dashboard, Reservations, Subscription, Receipts, Favorites or History.
 */
 import { RouterOutlet } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /*
   SidebarContent is the component that shows the sidebar of the application.
@@ -43,7 +44,7 @@ import { ToolbarContent } from '../toolbar-content/toolbar-content';
     - <router-outlet>
     - <app-footer-content>
   */
-  imports: [ToolbarContent, SidebarContent, RouterOutlet],
+  imports: [ToolbarContent, SidebarContent, RouterOutlet, TranslatePipe],
 
   /*
     templateUrl defines which HTML file contains the structure
@@ -63,4 +64,7 @@ import { ToolbarContent } from '../toolbar-content/toolbar-content';
   */
   styleUrl: './layout.css',
 })
-export class Layout {}
+export class Layout {
+  protected readonly sidebarHidden = signal(false);
+  protected readonly navigationOpen = signal(false);
+}

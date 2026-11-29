@@ -135,7 +135,7 @@
                   }
 
                   @if (visit.status === 'ASSIGNED' || visit.status === 'SCHEDULED') {
-                      <button type="button" class="btn btn-secondary" [disabled]="store.saving()" (click)="store.advanceVisit(visit)">
+                      <button type="button" class="btn btn-primary" [disabled]="store.saving()" (click)="store.advanceVisit(visit)">
                         <mat-icon>{{ visit.status === 'ASSIGNED' ? 'event_available' : 'play_arrow' }}</mat-icon> {{ visit.status === 'ASSIGNED' ? ('ui.scheduleVisit' | translate) : ('ui.startVisit' | translate) }}
                       </button>
                     }

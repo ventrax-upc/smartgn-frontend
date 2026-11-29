@@ -1,7 +1,7 @@
 <h2 mat-dialog-title class="confirm-dialog__title">
   <mat-icon
     class="confirm-dialog__icon"
-    [class.confirm-dialog__icon--danger]="(data.tone ?? defaults.tone) === 'danger'">
+    [class.confirm-dialog__icon--danger]="danger">
     {{ data.iconName ?? defaults.iconName }}
   </mat-icon>
   {{ data.titleKey | translate }}
@@ -18,8 +18,8 @@
   <button
     class="btn"
     type="button"
-    [class.btn-danger]="(data.tone ?? defaults.tone) === 'danger'"
-      [class.btn-primary]="(data.tone ?? defaults.tone) !== 'danger'"
+    [class.btn-danger]="danger"
+    [class.btn-primary]="!danger"
     (click)="confirm()">
     <mat-icon>check</mat-icon> {{ (data.confirmKey ?? defaults.confirmKey) | translate }}
   </button>

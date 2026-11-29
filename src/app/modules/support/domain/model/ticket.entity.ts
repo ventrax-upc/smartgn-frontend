@@ -15,6 +15,7 @@ export class Ticket implements BaseEntity {
   private readonly _message: string;
   private readonly _status: TicketStatus;
   private readonly _createdAt: string;
+  private readonly _updatedAt: string;
   private readonly _resolvedAt: string | null;
   private readonly _closedAt: string | null;
 
@@ -26,6 +27,7 @@ export class Ticket implements BaseEntity {
     message: string;
     status: TicketStatus;
     createdAt: string;
+    updatedAt?: string;
     resolvedAt?: string | null;
     closedAt?: string | null;
   }) {
@@ -36,6 +38,7 @@ export class Ticket implements BaseEntity {
     this._message = props.message;
     this._status = props.status;
     this._createdAt = props.createdAt;
+    this._updatedAt = props.updatedAt ?? props.createdAt;
     this._resolvedAt = props.resolvedAt ?? null;
     this._closedAt = props.closedAt ?? null;
   }
@@ -66,6 +69,10 @@ export class Ticket implements BaseEntity {
 
   get createdAt(): string {
     return this._createdAt;
+  }
+
+  get updatedAt(): string {
+    return this._updatedAt;
   }
 
   get resolvedAt(): string | null {

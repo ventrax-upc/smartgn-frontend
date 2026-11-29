@@ -20,7 +20,7 @@
     </div>
   </header>
 
-  @if (error(); as message) {
+  @if (!showForm() && error(); as message) {
     <div class="alert alert-error" role="alert">{{ message | translate }}</div>
   }
 
@@ -81,8 +81,9 @@
                 <th scope="col">{{ 'ui.device' | translate }}</th>
                 <th scope="col">{{ 'ui.location' | translate }}</th>
                 <th scope="col">{{ 'ui.status' | translate }}</th>
-                <th scope="col">{{ 'ui.confirmations' | translate }}</th>
-                <th scope="col">{{ 'ui.actions' | translate }}</th>
+                @if (isSuperAdmin()) {
+                  <th scope="col">{{ 'ui.actions' | translate }}</th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -106,28 +107,24 @@
                       {{ ('entityStatus.' + device.status) | translate }}
                     </span>
                   </td>
-                  <td>
-                    <div class="confirmation-list">
-                      <span class="chip" [class.chip-green]="device.brokerConfirmed">{{ 'ui.broker' | translate }}</span>
-                      <span class="chip" [class.chip-green]="device.telemetryConfirmed">{{ 'ui.telemetry' | translate }}</span>
-                    </div>
-                  </td>
-                  <td>
-                    @if (isSuperAdmin()) {
+                  @if (isSuperAdmin()) {
+                    <td>
                       <div class="row-actions">
-                        <button class="btn btn-ghost btn-sm" type="button" (click)="rotate(device)">
-                          <mat-icon>refresh</mat-icon> {{ 'ui.rotate' | translate }}
-                        </button>
-                        @if (device.status !== 'REVOKED') {
-                          <button class="btn btn-danger btn-sm" type="button" (click)="revoke(device)">
+                        @if (device.status === 'REVOKED') {
+                          <button class="btn btn-ghost btn-sm" type="button" [disabled]="saving()" (click)="startCreate(device)">
+                            <mat-icon>add_link</mat-icon> {{ 'ui.reassociateDevice' | translate }}
+                          </button>
+                        } @else {
+                          <button class="btn btn-ghost btn-sm" type="button" [disabled]="saving() || device.status === 'PENDING'" (click)="rotate(device)">
+                            <mat-icon>refresh</mat-icon> {{ 'ui.rotate' | translate }}
+                          </button>
+                          <button class="btn btn-danger btn-sm" type="button" [disabled]="saving()" (click)="revoke(device)">
                             <mat-icon>block</mat-icon> {{ 'ui.revoke' | translate }}
                           </button>
                         }
                       </div>
-                    } @else {
-                      <span class="cell-muted">—</span>
-                    }
-                  </td>
+                    </td>
+                  }
                 </tr>
               }
             </tbody>
@@ -139,9 +136,9 @@
     @if (isSuperAdmin() && showForm()) {
     <ng-template appFormDialog (dismissed)="cancelForm()">
       <section class="secondary-form-dialog">
-        <h2 id="secondary-form-title" class="card-title">{{ 'ui.registerADevice' | translate }}</h2>
+        <h2 id="secondary-form-title" class="card-title">{{ (reassociating() ? 'ui.reassociateDevice' : 'ui.registerADevice') | translate }}</h2>
         <p class="card-subtitle">
-          {{ 'ui.registrationReturnsACredentialOnceAndLeaves' | translate }}
+          {{ (reassociating() ? 'ui.reassociationDescription' : 'ui.registrationReturnsACredentialOnceAndLeaves') | translate }}
         </p>
 
         @if (error(); as message) {
@@ -159,6 +156,10 @@
               }
             </mat-select>
           </div>
+          @if (!installations().length) {
+            <p class="cell-muted">{{ 'ui.noEligibleDeviceInstallation' | translate }}</p>
+          }
+          @if (!reassociating()) {
           <div class="field">
             <label for="device-serial">{{ 'ui.serialNumber' | translate }}</label>
             <input id="device-serial" formControlName="serialNumber" placeholder="GN-DEV-0003" />
@@ -172,13 +173,15 @@
             <input id="device-date" type="datetime-local" formControlName="installedAt" />
           </div>
 
+          }
+
           <div class="form-actions">
             <button class="btn btn-secondary" type="button" [disabled]="saving()" (click)="cancelForm()">
               <mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}
             </button>
-            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            <button class="btn btn-primary" type="submit" [disabled]="saving() || !form.controls.installationId.value">
               <mat-icon>add_link</mat-icon>
-              {{ saving() ? ('ui.registering' | translate) : ('ui.registerDevice' | translate) }}
+              {{ (reassociating() ? 'ui.reassociateDevice' : saving() ? 'ui.registering' : 'ui.registerDevice') | translate }}
             </button>
           </div>
         </form>

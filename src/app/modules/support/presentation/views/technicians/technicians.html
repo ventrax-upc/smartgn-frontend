@@ -38,7 +38,7 @@
   <div>
     <section class="card">
       <div class="section-title">
-        <h2>{{ 'ui.availableTechnicians' | translate }}</h2>
+        <h2 id="technicians-table-heading">{{ 'ui.availableTechnicians' | translate }}</h2>
         <span class="chip">{{ count() }} {{ 'ui.records' | translate }}</span>
       </div>
 
@@ -47,7 +47,7 @@
       } @else if (items().length === 0) {
         <app-empty-state icon="support_agent" titleKey="ui.noAvailableTechnicians" descriptionKey="ui.registerATechnicianSoVisitsCanBe" />
       } @else {
-        <div class="table-wrap">
+        <div class="table-wrap" role="region" aria-labelledby="technicians-table-heading" tabindex="0">
           <table class="table">
             <thead>
               <tr>

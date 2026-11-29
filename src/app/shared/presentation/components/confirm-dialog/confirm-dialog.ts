@@ -43,7 +43,7 @@ export interface ConfirmDialogData {
   cancelKey?: string;
 
   /*
-    Material icon name shown on the left side of the title.
+    Material icon name used in the title.
     Defaults to "help" if omitted.
   */
   iconName?: string;
@@ -51,13 +51,14 @@ export interface ConfirmDialogData {
   /*
     Visual tone of the confirm button:
     - "danger" (default): red, used for destructive actions.
-    - "primary": blue, used for non-destructive confirms.
+    - "primary": used for non-destructive confirms.
   */
   tone?: 'danger' | 'primary';
 }
 
 @Component({
   selector: 'app-confirm-dialog',
+  host: { '[class.confirm-dialog--danger]': 'danger' },
   imports: [MatDialogModule, MatIcon, TranslatePipe],
   templateUrl: './confirm-dialog.html',
   styleUrl: './confirm-dialog.css',
@@ -81,10 +82,10 @@ export class ConfirmDialog {
     tone: 'danger' as const,
   };
 
-  /*
-    User clicked the primary action: close with true so the caller
-    proceeds with the destructive operation.
-  */
+  protected get danger(): boolean {
+    return (this.data.tone ?? this.defaults.tone) === 'danger';
+  }
+
   protected confirm(): void {
     this.dialogRef.close(true);
   }

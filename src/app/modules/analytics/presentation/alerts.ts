@@ -11,7 +11,7 @@ import { Alert, AnalyticsApi, Notice } from '../infrastructure/analytics-api';
 @Component({
   imports: [EmptyState, LoadingState, MatIcon, TranslatePipe, DatePipe, DecimalPipe],
   templateUrl: './alerts.html',
-  styleUrl: './analytics.css',
+  styleUrls: ['./analytics.css', './alerts.css'],
 })
 export class AlertsPage implements OnInit {
   protected readonly metricKeys: Record<string, string> = {

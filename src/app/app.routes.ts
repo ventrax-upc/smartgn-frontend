@@ -2,7 +2,9 @@ import { Routes } from '@angular/router';
 import { Layout } from './shared/presentation/components/layout/layout';
 import { authGuard } from './modules/iam/presentation/guards/auth.guard';
 import { userGuard } from './modules/iam/presentation/guards/user.guard';
-import { IAM_ROUTES } from './modules/iam/presentation/iam.routes';
+import { IAM_ACCOUNT_ROUTES, IAM_ROUTES } from './modules/iam/presentation/iam.routes';
+import { principalGuard } from './modules/iam/presentation/guards/principal.guard';
+import { HOME_ROUTES } from './modules/home/presentation/home.routes';
 
 /*
   SmartGN has no landing page: the app boots into the authenticated shell.
@@ -34,36 +36,32 @@ export const routes: Routes = [
         path: 'alerts',
         loadComponent: () => import('./modules/analytics/presentation/alerts').then((m) => m.AlertsPage),
       },
+      ...HOME_ROUTES,
       {
-        path: '',
-        loadChildren: () =>
-          import('./modules/home/presentation/home.routes').then((m) => m.HOME_ROUTES),
-      },
-      {
-        path: '',
+        path: 'installation',
         loadChildren: () =>
           import('./modules/installation/presentation/installation.routes').then(
             (m) => m.INSTALLATION_ROUTES,
           ),
       },
       {
-        path: '',
+        path: 'support',
         loadChildren: () =>
           import('./modules/support/presentation/support.routes').then(
             (m) => m.SUPPORT_ROUTES,
           ),
       },
       {
-        path: '',
+        path: 'payments',
+        canActivate: [principalGuard],
         loadChildren: () =>
           import('./modules/payment/presentation/payment.routes').then(
             (m) => m.PAYMENT_ROUTES,
           ),
       },
       {
-        path: '',
-        loadChildren: () =>
-          import('./modules/iam/presentation/iam.routes').then((m) => m.IAM_ACCOUNT_ROUTES),
+        path: 'account',
+        children: IAM_ACCOUNT_ROUTES,
       },
     ],
   },

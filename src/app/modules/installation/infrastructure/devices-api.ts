@@ -6,6 +6,7 @@ import { Device, DeviceStatus, ProvisioningReceipt } from '../domain/model/devic
 import { DeviceAssembler } from './device-assembler';
 import {
   DeviceResource,
+  DeviceConnectivity,
   DeviceResponse,
   ProvisioningReceiptResource,
   RegisterDeviceResource,
@@ -16,6 +17,17 @@ export class DevicesApi {
   private readonly http = inject(HttpClient);
   private readonly assembler = inject(DeviceAssembler);
   private readonly url = `${environment.apiUrl}/devices`;
+
+  connectivity(pointId: string): Observable<DeviceConnectivity | null> {
+    return this.http.get<DeviceResponse>(this.url, {
+      params: { pointId, function: 'VIEW_CONSUMPTION' },
+    }).pipe(map((rows) => {
+      const active = rows.find((row) => 'device' in row && row.device.status === 'ACTIVE');
+      return active && 'device' in active && active.connectionState
+        ? { connectionState: active.connectionState, lastContact: active.lastContact ?? null }
+        : null;
+    }));
+  }
 
   getAll(filters?: {
     pointId?: string;
@@ -37,6 +49,16 @@ export class DevicesApi {
     return this.http.post<ProvisioningReceiptResource>(this.url, input).pipe(
       map((resource) => this.assembler.toReceipt(resource)),
       catchError((err) => throwError(() => this.toError(err, 'Could not register the device.'))),
+    );
+  }
+
+  reassociate(id: string, installationId: string): Observable<ProvisioningReceipt> {
+    return this.http.post<ProvisioningReceiptResource>(`${this.url}/${id}/associations`, {
+      installationId,
+      resolveGap: false,
+    }).pipe(
+      map((resource) => this.assembler.toReceipt(resource)),
+      catchError((err) => throwError(() => this.toError(err, 'Could not reassociate the device.'))),
     );
   }
 

@@ -1,16 +1,55 @@
 <aside class="sidebar-content">
-  <nav class="sidebar-menu" [attr.aria-label]="'shared.sidebar-aria' | translate">
-    @for (option of options(); track option.label) {
-      <a
-        class="sidebar-option"
-        [routerLink]="option.link"
-        routerLinkActive="selected"
-        [routerLinkActiveOptions]="option.includeChildren ? sectionMatch : pageMatch"
-        ariaCurrentWhenActive="page"
-      >
-        <mat-icon class="sidebar-icon">{{ option.icon }}</mat-icon>
-        <span class="sidebar-label">{{ option.label | translate }}</span>
-      </a>
+  <nav id="smartgn-desktop-navigation" class="desktop-nav" [attr.aria-label]="'shared.sidebar-aria' | translate">
+    @for (group of desktopGroups(); track group.label) {
+      <div class="nav-group" [class.nav-footer]="!group.label">
+        @if (group.label) {
+          <p>{{ group.label | translate }}</p>
+        }
+        @for (option of group.items; track option.link) {
+          <a class="sidebar-option" [routerLink]="option.link" routerLinkActive="selected"
+            [routerLinkActiveOptions]="option.includeChildren ? sectionMatch : pageMatch" ariaCurrentWhenActive="page" [attr.aria-label]="option.label | translate" [attr.title]="option.label | translate">
+            <mat-icon>{{ option.icon }}</mat-icon><span>{{ option.label | translate }}</span>
+          </a>
+        }
+      </div>
     }
   </nav>
+
+  <nav class="mobile-nav" [attr.aria-label]="'shared.sidebar-aria' | translate">
+    @for (option of shortcuts(); track option.link) {
+      <a [routerLink]="option.link" routerLinkActive="selected"
+        [routerLinkActiveOptions]="option.includeChildren ? sectionMatch : pageMatch" ariaCurrentWhenActive="page"
+        (click)="closeMenu()">
+        <mat-icon>{{ option.icon }}</mat-icon>
+        <span>{{ (option.link === '/monitoring' ? 'dashboardDesign.usage' : option.label) | translate }}</span>
+      </a>
+    }
+    <button #more type="button" aria-controls="smartgn-navigation" [attr.aria-expanded]="menuOpen()"
+      [class.selected]="menuOpen()" (click)="menuToggle.emit()" (keydown.escape)="closeMenu()">
+      <mat-icon>apps</mat-icon><span>{{ 'dashboardDesign.more' | translate }}</span>
+    </button>
+  </nav>
+
+  <section id="smartgn-navigation" class="mobile-sheet" [class.open]="menuOpen()"
+    [attr.aria-label]="'dashboardDesign.allSections' | translate" (keydown.escape)="closeMenu()">
+    <header>
+      <h2>{{ 'dashboardDesign.allSections' | translate }}</h2>
+      <button class="btn btn-secondary btn-sm" type="button" [attr.aria-label]="'ui.close' | translate" (click)="closeMenu()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+    @for (group of moreGroups(); track group.label) {
+      <div class="nav-group">
+        <p>{{ group.label | translate }}</p>
+        <div class="sheet-grid">
+          @for (option of group.items; track option.link) {
+              <a [routerLink]="option.link" routerLinkActive="selected" [routerLinkActiveOptions]="pageMatch"
+                ariaCurrentWhenActive="page" (click)="closeMenu()">
+                <mat-icon>{{ option.icon }}</mat-icon><span>{{ option.label | translate }}</span>
+              </a>
+          }
+        </div>
+      </div>
+    }
+  </section>
 </aside>

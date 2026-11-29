@@ -1,0 +1,39 @@
+<section class="card" aria-labelledby="home-live-title">
+  <div class="section-title">
+    <h2 id="home-live-title">{{ 'ui.liveConsumptionOverview' | translate }}</h2>
+    <a class="btn btn-ghost btn-sm" routerLink="/monitoring"><mat-icon>show_chart</mat-icon> {{ 'ui.viewConsumption' | translate }}</a>
+  </div>
+  @if (unavailable()) {
+    <p class="alert alert-warning">{{ 'ui.liveReadingsUnavailable' | translate }}</p>
+  } @else {
+    <ul class="live-consumption-list">
+      @for (meter of meters(); track meter.id) {
+        @let reading = readings()[meter.id];
+        <li>
+          <div class="reading-summary">
+          <strong>{{ meter.displayName }}</strong>
+          @if (meter.propertyName) { <span>{{ meter.propertyName }}</span> }
+          @if (reading) {
+            @if (reading.measuredAt) {
+              <span [class.chip-amber]="reading.deviceConnected === false || reading.freshness !== 'current'" class="chip">
+                {{ (reading.deviceConnected === false ? 'ui.deviceOffline' : reading.freshness === 'current' ? 'ui.recentReading' : 'ui.delayedReading') | translate }}
+              </span>
+              <span>{{ 'ui.cumulativeVolume' | translate }}</span>
+              <strong class="reading-value">
+                {{ reading.totalVolumeM3 == null ? ('ui.noData' | translate) : (reading.totalVolumeM3 | number: undefined : lang()) + ' m³' }}
+              </strong>
+              <time [attr.datetime]="reading.measuredAt">{{ reading.measuredAt | date:'medium':undefined:lang() }}</time>
+            } @else {
+              <span>{{ 'ui.noData' | translate }}</span>
+            }
+          } @else {
+            <span>{{ 'ui.loading' | translate }}</span>
+          }
+          </div>
+          <app-consumption-chart [rows]="chartByMeter()[meter.id] ?? []" [lang]="lang()"
+            [showWhenEmpty]="true" titleKey="ui.recentFlowSamples" unit="m³/h" />
+        </li>
+      }
+    </ul>
+  }
+</section>

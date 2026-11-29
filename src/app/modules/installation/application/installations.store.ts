@@ -129,7 +129,7 @@ export class InstallationsStore {
 
   private replace(updated: Installation): void {
     this.itemsSignal.update((items) =>
-      items.map((item) => (item.id === updated.id ? updated : item)),
+      items.map((item) => (item.id === updated.id ? updated.withLocationFrom(item) : item)),
     );
   }
 

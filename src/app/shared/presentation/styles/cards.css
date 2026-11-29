@@ -2,7 +2,7 @@
 .stat-card {
   background: var(--smartgn-surface);
   border: 1px solid var(--smartgn-border);
-  border-radius: 16px;
+  border-radius: 22px;
   padding: 22px;
   box-shadow: var(--smartgn-shadow);
 }

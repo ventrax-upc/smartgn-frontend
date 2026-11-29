@@ -94,13 +94,13 @@
                       </button>
                       <button
                         class="btn btn-sm"
-                        [class.btn-secondary]="installer.enabled"
+                        [class.btn-danger]="installer.enabled"
                         [class.btn-primary]="!installer.enabled"
                         type="button"
                         [disabled]="saving()"
                         (click)="toggleStatus(installer)"
                       >
-                        <mat-icon>{{ installer.enabled ? 'block' : 'check_circle' }}</mat-icon> {{ installer.enabled ? ('ui.disable' | translate) : ('ui.enable' | translate) }}
+                        <mat-icon>{{ installer.enabled ? 'person_off' : 'check_circle' }}</mat-icon> {{ installer.enabled ? ('ui.disable' | translate) : ('ui.enable' | translate) }}
                       </button>
                     </div>
                   </td>

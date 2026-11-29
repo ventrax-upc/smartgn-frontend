@@ -68,6 +68,8 @@ export class DevicesStore {
       onError?: (message: string) => void;
     },
   ): void {
+    if (this.savingSignal()) return;
+    this.errorSignal.set(null);
     this.savingSignal.set(true);
     this.api.register(input).subscribe({
       next: (receipt) => {
@@ -78,7 +80,9 @@ export class DevicesStore {
       },
       error: (err) => {
         this.savingSignal.set(false);
-        callbacks?.onError?.(this.messageFrom(err));
+        const message = this.messageFrom(err);
+        this.errorSignal.set(message);
+        callbacks?.onError?.(message);
       },
     });
   }
@@ -90,6 +94,8 @@ export class DevicesStore {
       onError?: (message: string) => void;
     },
   ): void {
+    if (this.savingSignal()) return;
+    this.errorSignal.set(null);
     this.savingSignal.set(true);
     this.api.rotateCredentials(device.id).subscribe({
       next: (receipt) => {
@@ -100,7 +106,9 @@ export class DevicesStore {
       },
       error: (err) => {
         this.savingSignal.set(false);
-        callbacks?.onError?.(this.messageFrom(err));
+        const message = this.messageFrom(err);
+        this.errorSignal.set(message);
+        callbacks?.onError?.(message);
       },
     });
   }
@@ -109,6 +117,8 @@ export class DevicesStore {
     device: Device,
     callbacks?: { onSuccess?: () => void; onError?: (message: string) => void },
   ): void {
+    if (this.savingSignal()) return;
+    this.errorSignal.set(null);
     this.savingSignal.set(true);
     this.api.revoke(device.id).subscribe({
       next: (updated) => {
@@ -118,9 +128,33 @@ export class DevicesStore {
       },
       error: (err) => {
         this.savingSignal.set(false);
-        callbacks?.onError?.(this.messageFrom(err));
+        const message = this.messageFrom(err);
+        this.errorSignal.set(message);
+        callbacks?.onError?.(message);
       },
     });
+  }
+
+  reassociate(device: Device, installationId: string, onSuccess: () => void): void {
+    if (this.savingSignal()) return;
+    this.errorSignal.set(null);
+    this.savingSignal.set(true);
+    this.api.reassociate(device.id, installationId).subscribe({
+      next: (receipt) => {
+        this.replace(receipt.device);
+        this.receiptSignal.set(receipt);
+        this.savingSignal.set(false);
+        onSuccess();
+      },
+      error: (err) => {
+        this.errorSignal.set(this.messageFrom(err));
+        this.savingSignal.set(false);
+      },
+    });
+  }
+
+  clearError(): void {
+    this.errorSignal.set(null);
   }
 
   clearReceipt(): void {

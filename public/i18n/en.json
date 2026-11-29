@@ -1,5 +1,25 @@
 {
+  "dashboardDesign": {
+    "showSidebar": "Expand sidebar",
+    "hideSidebar": "Collapse sidebar",
+    "operations": "Operations",
+    "accessAndBilling": "Access & billing",
+    "supportAndAccount": "Support",
+    "usage": "Usage",
+    "more": "More",
+    "allSections": "All sections",
+    "openTicket": "Open ticket"
+  },
+  "profileSettings": {
+    "preferences": "Preferences",
+    "theme": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "language": "Language",
+    "security": "Security"
+  },
   "apiErrors": {
+    "deviceBufferNotDrained": "The previous telemetry buffer has not been confirmed. Verify its status before reassociating the device.",
     "unexpected": "Could not complete the request. Try again.",
     "offline": "Unable to connect. Check your connection and try again.",
     "invalidRequest": "Check the information and try again.",
@@ -45,6 +65,7 @@
     "profile": "Profile"
   },
   "shared": {
+    "skipToContent": "Skip to main content",
     "sidebar-aria": "Main navigation",
     "confirm-dialog": {
       "confirm": "Confirm",
@@ -113,6 +134,13 @@
     }
   },
   "home": {
+    "installationActivity": "Installation activity",
+    "viewInstallations": "View installations",
+    "monthToDate": "Consumption this month",
+    "viewConsumptionHistory": "View consumption history",
+    "gasUsed": "Gas used",
+    "summaryUnavailable": "Summary temporarily unavailable.",
+    "notEnoughReadings": "There are not enough readings to calculate consumption this month.",
     "eyebrow": "SmartGN overview",
     "greeting": {
       "morning": "Good morning",
@@ -151,11 +179,6 @@
       "visits": "Visits",
       "technicians": "available technicians",
       "openVisits": "open visits"
-    },
-    "ticketStatus": {
-      "title": "Ticket status",
-      "open": "Open",
-      "tickets": "tickets"
     },
     "status": {
       "OPEN": "Open",
@@ -371,6 +394,10 @@
     "consumption": "Consumption",
     "consumptionAndReports": "Consumption and reports",
     "consumptionDifference": "Consumption difference",
+    "dailyConsumption": "Daily consumption",
+    "periodConsumptionComparison": "Consumption by report period",
+    "recentFlowSamples": "Recent flow readings",
+    "selectedPeriod": "Selected period",
     "consumptionForThePeriod": "Consumption for the period",
     "consumptionHistory": "Consumption history",
     "contact": "Contact",
@@ -396,6 +423,12 @@
     "default": "Default",
     "defaultPaymentMethodUpdated": "Default payment method updated.",
     "delayedData": "Delayed data",
+    "navigationMenu": "Navigation menu",
+    "connectionStatusUnavailable": "Connection status unavailable",
+    "lastDeviceContact": "Last device contact",
+    "flowRate": "Instantaneous flow",
+    "liveConsumptionOverview": "Live consumption",
+    "liveReadingsUnavailable": "Live readings temporarily unavailable",
     "delayedReading": "Delayed reading",
     "delegatedAccess": "Delegated access",
     "delegatedAccessWithoutSharingYourPassword": "Delegated access without sharing your password",
@@ -501,6 +534,7 @@
     "loadingTicket": "Loading ticket...",
     "loadingTickets": "Loading tickets...",
     "loadingVisits": "Loading visits...",
+    "locationUnavailable": "Location unavailable",
     "location": "Location",
     "mainKitchen": "Main kitchen",
     "makeDefault": "Make default",
@@ -530,6 +564,8 @@
     "noPasswordEverDisplayedInTheApp": "No password ever displayed in the app",
     "noPaymentMethods": "No payment methods",
     "noPaymentsYet": "No payments yet",
+    "ticketPhotoFallback": "Photo {{number}}",
+    "photoPreviewUnavailable": "Could not open this photo.",
     "noPhotosAttachedToThisTicket": "No photos attached to this ticket.",
     "noRepliesYetAddTheFirstMessage": "No replies yet. Add the first message below.",
     "noSubusersYet": "No subusers yet",
@@ -548,6 +584,7 @@
     "openArticle": "Open article",
     "openATicket": "Open a ticket",
     "openATicketWhenAGuideDoes": "Open a ticket when a guide does not solve the issue.",
+    "lastUpdated": "Last updated",
     "opened": "Opened",
     "opening": "Opening...",
     "openInstallations": "Open installations",
@@ -624,6 +661,7 @@
     "registerTechniciansAndReviewTheAssignmentPool": "Register technicians and review the assignment pool. GET /support/technicians only returns available, active technicians.",
     "registerTheMeterExactlyAsItAppears": "Register the meter exactly as it appears on the device label.",
     "registrationReturnsACredentialOnceAndLeaves": "Registration returns a credential once and leaves the device in PENDING until broker and telemetry confirm.",
+    "notificationMessage": "Notification message",
     "relatedNotifications": "Related notifications",
     "remove": "Remove",
     "repeatTheNewPassword": "Repeat the new password",
@@ -645,7 +683,10 @@
     "revocableAtAnyTime": "Revocable at any time",
     "revoke": "Revoke",
     "role": "Role",
-    "rotate": "Rotate",
+    "reassociateDevice": "Reassociate device",
+    "reassociationDescription": "Select an in-progress installation. Reassociation issues new credentials after the previous telemetry buffer is drained.",
+    "noEligibleDeviceInstallation": "No eligible in-progress installation is available.",
+    "rotate": "Renew credentials",
     "runQuery": "Run query",
     "safetyGuides": "Safety guides",
     "saveAccess": "Save access",
@@ -654,6 +695,8 @@
     "saveNewPassword": "Save new password",
     "saveProfile": "Save profile",
     "saving": "Saving...",
+    "visitWindowMissing": "This visit has no availability window.",
+    "visitWindowExpired": "The availability window has passed or ends too soon. Coordinate a new window before scheduling.",
     "scheduleVisit": "Schedule visit",
     "scoped": "Scoped",
     "score": "Score",
@@ -698,6 +741,7 @@
     "subusers": "Subusers",
     "superadminAccountsOperateInstallationsDevicesInstallersAnd": "SuperAdmin accounts operate installations, devices, installers and support.",
     "supplyPoint": "Supply point",
+    "propertyId": "Property ID",
     "supplyPointId": "Supply point ID",
     "supplyPointRegistered": "Supply point registered.",
     "supplyPoints": "Supply points",

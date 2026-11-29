@@ -187,7 +187,7 @@
   box-sizing: border-box;
   min-height: 40px;
   border: 1px solid var(--smartgn-border);
-  border-radius: 9px;
+  border-radius: var(--smartgn-control-radius);
   padding: 9px 11px;
   font-size: 13.5px;
   font-family: inherit;
@@ -204,6 +204,7 @@
 
 
 .field textarea {
+  border-radius: var(--smartgn-field-panel-radius);
   min-height: 96px;
   resize: vertical;
 }

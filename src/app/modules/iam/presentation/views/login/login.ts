@@ -30,13 +30,6 @@ export class Login {
     password: new FormControl('', [Validators.required]),
   });
 
-  protected readonly heroFeatures = [
-    'ui.realTimeEnergyVisibilityForEverySupply',
-    'ui.onePlaceToFollowInstallationsAndDevices',
-    'ui.supportTicketsTechnicalVisitsAndBillingHistory',
-    'ui.delegatedAccessWithoutSharingYourPassword',
-  ];
-
   protected toggleShowPassword(): void {
     this.showPassword.update((value) => !value);
   }

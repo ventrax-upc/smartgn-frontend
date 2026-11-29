@@ -8,10 +8,6 @@
   color: var(--smartgn-muted);
 }
 
-.filter-row .smartgn-select {
-  min-width: 150px;
-}
-
 .ticket-link {
   color: var(--smartgn-primary);
   font-weight: 600;

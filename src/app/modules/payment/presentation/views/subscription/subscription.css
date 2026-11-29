@@ -94,7 +94,7 @@
   gap: 5px;
   background: var(--smartgn-surface-raised);
   border: 1px solid var(--smartgn-border);
-  border-radius: 10px;
+  border-radius: var(--smartgn-inner-card-radius);
   padding: 12px;
 }
 .fact-list dt { color: var(--smartgn-muted); font-size: 12px; }

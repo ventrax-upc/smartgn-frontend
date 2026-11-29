@@ -40,7 +40,7 @@
   line-height: 1.6;
   color: var(--smartgn-ink);
   background: var(--smartgn-surface-soft);
-  border-radius: 10px;
+  border-radius: var(--smartgn-inner-card-radius);
   padding: 12px 14px;
 }
 

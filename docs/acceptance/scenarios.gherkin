@@ -1,12 +1,23 @@
-# Source: Ventrax AV4 report. Acceptance specification; execution is verified separately.
-Feature: MQTT access and SmartGN dashboard
-
-  Scenario: Authorize a device to publish telemetry
-    Given a device has a valid identifier and association version
-    When an internal service requests MQTT authorization
-    Then the broker creates its credentials and allowed telemetry topic
+Feature: SmartGN dashboard and integrated user workflows
 
   Scenario: Display the authenticated dashboard
-    Given a user has signed in with a valid session
-    When the user opens the SmartGN dashboard
+    Given a User has signed in with a valid session
+    When the User opens the SmartGN dashboard
     Then the application displays the summary allowed for the user role
+
+  Scenario: Display consumption and safety information
+    Given the User has access to an authorized meter
+    When the User opens the monitoring dashboard
+    Then the application displays consumption and safety information
+
+  Scenario: Sign in automatically after password recovery
+    Given the User has successfully verified a recovery code
+    When the User establishes a valid new password
+    Then the application signs in the User automatically
+    And opens the authenticated interface
+
+  Scenario: Access legal documents from the user profile
+    Given the User is authenticated
+    When the User opens the Privacy Policy or Terms and Conditions from Profile
+    Then the application displays the selected legal document
+    And allows the User to return to Profile

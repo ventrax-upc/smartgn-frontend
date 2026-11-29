@@ -1,10 +1,10 @@
 <header class="auth-topbar">
-  <a class="brand" routerLink="/sign-in">
+  <div class="brand">
     <div class="logo-container">
       <img src="assets/smartgn-logo.png" [alt]="'ui.smartgnLogo' | translate" class="logo-image" />
     </div>
     <span class="brand-name">Smart<span class="brand-accent">GN</span></span>
-  </a>
+  </div>
 
   <div class="topbar-actions">
     <span class="topbar-link">{{ 'ui.smartEnergyClearlyManaged' | translate }}</span>
@@ -25,39 +25,43 @@
       }
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()">
-        <label class="field-label" for="login-email">{{ 'ui.email' | translate }}</label>
-        <div class="input-box" [class.invalid]="getError('email')">
-          <mat-icon>mail_outline</mat-icon>
-          <input
-            id="login-email"
-            type="email"
-            formControlName="email"
-            placeholder="you@example.com"
-            autocomplete="email"
-          />
+        <div class="login-field">
+          <label class="field-label" for="login-email">{{ 'ui.email' | translate }}</label>
+          <div class="input-box" [class.invalid]="getError('email')">
+            <mat-icon>mail_outline</mat-icon>
+            <input
+              id="login-email"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          @if (getError('email'); as message) {
+            <span class="field-error">{{ message | translate }}</span>
+          }
         </div>
-        @if (getError('email'); as message) {
-          <span class="field-error">{{ message | translate }}</span>
-        }
 
-        <div class="field-row">
-          <label class="field-label" for="login-password">{{ 'ui.password' | translate }}</label>
-          <a class="link-inline" routerLink="/forgot-password">{{ 'ui.forgotPassword' | translate }}</a>
+        <div class="login-field">
+          <div class="field-row">
+            <label class="field-label" for="login-password">{{ 'ui.password' | translate }}</label>
+            <a class="link-inline" routerLink="/forgot-password">{{ 'ui.forgotPassword' | translate }}</a>
+          </div>
+          <div class="input-box" [class.invalid]="getError('password')">
+            <mat-icon>lock_outline</mat-icon>
+            <input
+              id="login-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button appPasswordToggle class="toggle-visibility" [visible]="showPassword()" (click)="toggleShowPassword()"></button>
+          </div>
+          @if (getError('password'); as message) {
+            <span class="field-error">{{ message | translate }}</span>
+          }
         </div>
-        <div class="input-box" [class.invalid]="getError('password')">
-          <mat-icon>lock_outline</mat-icon>
-          <input
-            id="login-password"
-            [type]="showPassword() ? 'text' : 'password'"
-            formControlName="password"
-            placeholder="••••••••"
-            autocomplete="current-password"
-          />
-          <button appPasswordToggle class="toggle-visibility" [visible]="showPassword()" (click)="toggleShowPassword()"></button>
-        </div>
-        @if (getError('password'); as message) {
-          <span class="field-error">{{ message | translate }}</span>
-        }
 
         @if (error(); as message) {
           <div class="alert alert-error form-error" role="alert">{{ message | translate }}</div>
@@ -91,22 +95,5 @@
         </div>
       }
     </div>
-  </section>
-
-  <section class="auth-hero-panel">
-    <span class="pill pill-dark">{{ 'ui.smartgnPlatform' | translate }}</span>
-
-    <h2 class="hero-title">{{ 'ui.yourEnergy' | translate }}<br />{{ 'ui.yourProperties' | translate }}<br />{{ 'ui.oneClearView' | translate }}</h2>
-    <p class="hero-subtitle">
-      {{ 'ui.smartgnConnectsYourSupplyPointsDevicesAnd' | translate }}
-    </p>
-
-    <ul class="hero-features">
-      @for (feature of heroFeatures; track feature) {
-        <li><mat-icon>check_circle</mat-icon><span>{{ feature | translate }}</span></li>
-      }
-    </ul>
-
-    <p class="hero-footnote">{{ 'ui.smartgnVentraxUpcAcademicProject2026' | translate }}</p>
   </section>
 </div>
