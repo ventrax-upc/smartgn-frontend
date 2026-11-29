@@ -1,17 +1,10 @@
 <div class="page">
   <header class="page-header">
     <div class="page-heading">
-      <span class="eyebrow">{{ 'ui.account' | translate }}</span>
       <h1 class="page-title">{{ 'ui.myProfile' | translate }}</h1>
       <p class="page-subtitle">
         {{ 'ui.keepYourContactDetailsUpToDate' | translate }}
       </p>
-    </div>
-    <div class="header-actions">
-      <button class="btn btn-secondary" type="button" (click)="openChangePassword()">
-        <mat-icon>lock_reset</mat-icon>
-        {{ 'ui.changePassword' | translate }}
-      </button>
     </div>
   </header>
 
@@ -22,70 +15,98 @@
     <div class="alert alert-error" role="alert">{{ message | translate }}</div>
   }
 
-  <section class="card">
-    <h2 class="card-title">{{ (profile() ? 'ui.personalInformation' : 'ui.completeYourProfile') | translate }}</h2>
-    <p class="card-subtitle">
-      @if (profile()) {
-        {{ 'ui.thisInformationAppearsOnTicketsVisitsAnd' | translate }}
-      } @else {
-        {{ 'ui.yourAccountHasNoProfileYetAdd' | translate }}
-      }
-    </p>
+  <div class="profile-grid">
+    <section class="card">
+      <h2 class="card-title">{{ (profile() ? 'ui.personalInformation' : 'ui.completeYourProfile') | translate }}</h2>
+      <p class="card-subtitle">
+        @if (profile()) {
+          {{ 'ui.thisInformationAppearsOnTicketsVisitsAnd' | translate }}
+        } @else {
+          {{ 'ui.yourAccountHasNoProfileYetAdd' | translate }}
+        }
+      </p>
 
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <div class="form-grid">
-        <div class="field">
-          <label for="profile-first-name">{{ 'ui.firstName' | translate }}</label>
-          <input id="profile-first-name" formControlName="firstName" placeholder="Ana" />
-          @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
-            <span class="field-error">{{ 'ui.firstNameIsRequired' | translate }}</span>
-          }
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="profile-first-name">{{ 'ui.firstName' | translate }}</label>
+            <input id="profile-first-name" formControlName="firstName" placeholder="Ana" />
+            @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+              <span class="field-error">{{ 'ui.firstNameIsRequired' | translate }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="profile-last-name">{{ 'ui.lastName' | translate }}</label>
+            <input id="profile-last-name" formControlName="lastName" placeholder="Torres" />
+            @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+              <span class="field-error">{{ 'ui.lastNameIsRequired' | translate }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="profile-phone">{{ 'ui.phone' | translate }}</label>
+            <input id="profile-phone" formControlName="phone" placeholder="+51 987 654 321" />
+            @if (form.controls.phone.touched && form.controls.phone.invalid) {
+              <span class="field-error">{{ 'ui.use7To20DigitsSpacesParentheses' | translate }}</span>
+            }
+          </div>
+          <div class="field">
+            <label for="profile-email">{{ 'ui.email' | translate }}</label>
+            <input id="profile-email" [value]="user()?.email ?? ''" disabled />
+          </div>
+          <div class="field full">
+            <label for="profile-address">{{ 'ui.address' | translate }}</label>
+            <input
+              id="profile-address"
+              formControlName="address"
+              placeholder="Av. Arequipa 1234, Lima"
+            />
+          </div>
         </div>
-        <div class="field">
-          <label for="profile-last-name">{{ 'ui.lastName' | translate }}</label>
-          <input id="profile-last-name" formControlName="lastName" placeholder="Torres" />
-          @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
-            <span class="field-error">{{ 'ui.lastNameIsRequired' | translate }}</span>
-          }
-        </div>
-        <div class="field">
-          <label for="profile-phone">{{ 'ui.phone' | translate }}</label>
-          <input id="profile-phone" formControlName="phone" placeholder="+51 987 654 321" />
-          @if (form.controls.phone.touched && form.controls.phone.invalid) {
-            <span class="field-error">{{ 'ui.use7To20DigitsSpacesParentheses' | translate }}</span>
-          }
-        </div>
-        <div class="field">
-          <label for="profile-email">{{ 'ui.email' | translate }}</label>
-          <input id="profile-email" [value]="user()?.email ?? ''" disabled />
-        </div>
-        <div class="field full">
-          <label for="profile-address">{{ 'ui.address' | translate }}</label>
-          <input
-            id="profile-address"
-            formControlName="address"
-            placeholder="Av. Arequipa 1234, Lima"
-          />
-        </div>
-      </div>
 
-      <div class="form-actions">
-        <button class="btn btn-primary" type="submit" [disabled]="saving()">
-          <mat-icon>save</mat-icon>
-          {{ saving() ? ('ui.saving' | translate) : ('ui.saveProfile' | translate) }}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            <mat-icon>save</mat-icon>
+            {{ saving() ? ('ui.saving' | translate) : ('ui.saveProfile' | translate) }}
+          </button>
+        </div>
+      </form>
+    </section>
+    <div class="profile-settings">
+      <section class="card" aria-labelledby="profile-preferences">
+        <h2 id="profile-preferences" class="card-title">{{ 'profileSettings.preferences' | translate }}</h2>
+        <fieldset class="preference-group">
+          <legend>{{ 'profileSettings.theme' | translate }}</legend>
+          <div class="preference-options">
+            <label><input type="radio" name="profile-theme" [checked]="theme.mode() === 'light'" (change)="theme.set('light')" /> {{ 'profileSettings.light' | translate }}</label>
+            <label><input type="radio" name="profile-theme" [checked]="theme.mode() === 'dark'" (change)="theme.set('dark')" /> {{ 'profileSettings.dark' | translate }}</label>
+          </div>
+        </fieldset>
+        <fieldset class="preference-group">
+          <legend>{{ 'profileSettings.language' | translate }}</legend>
+          <div class="preference-options">
+            <label><input type="radio" name="profile-language" [checked]="language.lang() === 'en'" (change)="language.set('en')" /> <span lang="en">English</span></label>
+            <label><input type="radio" name="profile-language" [checked]="language.lang() === 'es'" (change)="language.set('es')" /> <span lang="es">Español</span></label>
+          </div>
+        </fieldset>
+      </section>
+      <section class="card" aria-labelledby="profile-security">
+        <h2 id="profile-security" class="card-title">{{ 'profileSettings.security' | translate }}</h2>
+        <button class="btn btn-secondary" type="button" (click)="openChangePassword()">
+          <mat-icon>lock_reset</mat-icon>
+          {{ 'ui.changePassword' | translate }}
         </button>
-      </div>
-    </form>
-  </section>
-  <section class="card profile-legal">
-    <h2 class="card-title">{{ 'legal.heading' | translate }}</h2>
-    <div class="header-actions">
-      <a class="btn btn-secondary" routerLink="/account/profile/privacy-policy">
-        {{ 'legal.privacy.title' | translate }}
-      </a>
-      <a class="btn btn-secondary" routerLink="/account/profile/terms-and-conditions">
-        {{ 'legal.terms.title' | translate }}
-      </a>
+      </section>
+      <section class="card profile-legal">
+        <h2 class="card-title">{{ 'legal.heading' | translate }}</h2>
+        <div class="header-actions">
+          <a class="btn btn-secondary" routerLink="/account/profile/privacy-policy">
+            <mat-icon>privacy_tip</mat-icon> {{ 'legal.privacy.title' | translate }}
+          </a>
+          <a class="btn btn-secondary" routerLink="/account/profile/terms-and-conditions">
+            <mat-icon>description</mat-icon> {{ 'legal.terms.title' | translate }}
+          </a>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </div>

@@ -1,11 +1,13 @@
 import { TranslatePipe } from '@ngx-translate/core';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthStore } from '../../../application/auth.store';
 import { ChangePasswordDialog } from '../change-password-dialog/change-password-dialog';
+import { ThemeService } from '../../../../../shared/application/theme.service';
+import { LanguageService } from '../../../../../shared/application/language.service';
 
 @Component({
   selector: 'app-profile',
@@ -16,6 +18,9 @@ import { ChangePasswordDialog } from '../change-password-dialog/change-password-
 export class ProfilePage implements OnInit {
   private readonly authStore = inject(AuthStore);
   private readonly dialog = inject(MatDialog);
+
+  protected readonly theme = inject(ThemeService);
+  protected readonly language = inject(LanguageService);
 
   protected readonly user = this.authStore.currentUser;
   protected readonly profile = this.authStore.profile;
@@ -31,11 +36,14 @@ export class ProfilePage implements OnInit {
     address: new FormControl('', [Validators.maxLength(255)]),
   });
 
+  constructor() {
+    effect(() => {
+      if (this.profile() && !this.form.dirty) this.patchFromProfile();
+    });
+  }
+
   ngOnInit(): void {
-    this.patchFromProfile();
     this.authStore.loadProfile();
-    // The profile may arrive after the first patch when it was not cached.
-    setTimeout(() => this.patchFromProfile(), 400);
   }
 
   protected save(): void {
@@ -59,6 +67,7 @@ export class ProfilePage implements OnInit {
           this.saving.set(false);
           this.success.set('ui.yourProfileWasSaved');
           this.patchFromProfile();
+          this.form.markAsPristine();
         },
         onError: (message) => {
           this.saving.set(false);
@@ -69,7 +78,7 @@ export class ProfilePage implements OnInit {
   }
 
   protected openChangePassword(): void {
-    this.dialog.open(ChangePasswordDialog, { width: '440px' });
+    this.dialog.open(ChangePasswordDialog, { width: '440px', maxWidth: 'calc(100vw - 2rem)' });
   }
 
   private patchFromProfile(): void {

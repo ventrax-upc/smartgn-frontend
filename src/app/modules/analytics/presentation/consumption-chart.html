@@ -1,0 +1,50 @@
+@let data = points();
+@if (data.length || showWhenEmpty()) {
+  <figure class="chart">
+    <figcaption>{{ titleKey() | translate }} <span>({{ unit() }})</span></figcaption>
+    <div class="plot">
+      <div class="scale" aria-hidden="true">
+        @if (data.length) {
+          <span>{{ axisMax() | number: undefined : lang() }}</span>
+          <span>0</span>
+        }
+      </div>
+      <div class="plot-content">
+        <div class="plot-area">
+          <svg viewBox="0 0 560 136" preserveAspectRatio="none" aria-hidden="true">
+            <line class="gridline" x1="12" x2="548" y1="12" y2="12" />
+            <line class="gridline" x1="12" x2="548" y1="68" y2="68" />
+            <line class="gridline" x1="12" x2="548" y1="124" y2="124" />
+            @if (data.length > 1) {
+              <polyline [attr.points]="line()" />
+            }
+          </svg>
+          @for (point of data; track point.at ?? $index) {
+            @let label = point.label ?? (point.labelKey! | translate);
+            @let value = (point.value | number: undefined : lang()) + ' ' + unit();
+            <button type="button" class="chart-point"
+              [style.left.%]="point.x * 100 / 560" [style.top.%]="point.y * 100 / 136"
+              [class.tip-start]="point.x < 125" [class.tip-end]="point.x > 435"
+              [class.tip-above]="point.y > 75" [class.tip-open]="selectedPoint() === (point.at ?? $index)"
+              [attr.aria-label]="label + ' · ' + value"
+              (click)="selectedPoint.set(selectedPoint() === (point.at ?? $index) ? null : (point.at ?? $index))"
+              (blur)="selectedPoint.set(null)" (keydown.escape)="selectedPoint.set(null)">
+              <span class="point-tooltip" aria-hidden="true">{{ label }} · {{ value }}</span>
+            </button>
+          } @empty {
+            <p class="chart-empty">{{ 'ui.noData' | translate }}</p>
+          }
+        </div>
+        @if (data.length) {
+          <div class="labels" aria-hidden="true">
+            <span>{{ data[0].label ?? (data[0].labelKey! | translate) }}</span>
+            @if (data.length > 1) {
+              @let last = data[data.length - 1];
+              <span>{{ last.label ?? (last.labelKey! | translate) }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </figure>
+}

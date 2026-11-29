@@ -1,3 +1,4 @@
+import { FormDialog } from '../../../../../shared/presentation/components/form-dialog';
 import { SmartgnSelect } from '../../../../../shared/presentation/components/smartgn-select';
 import { EmptyState, LoadingState } from '../../../../../shared/presentation/components/view-state';
 import { MatSelectModule } from '@angular/material/select';
@@ -15,7 +16,7 @@ import { ConfirmDialog } from '../../../../../shared/presentation/components/con
 
 @Component({
   selector: 'app-installations',
-  imports: [SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, DatePipe, MatIcon],
+  imports: [FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, DatePipe, MatIcon],
   templateUrl: './installations.html',
   styleUrl: './installations.css',
 })
@@ -83,7 +84,13 @@ export class InstallationsPage implements OnInit {
     });
   }
 
-  protected readonly reviewing = signal<string | null>(null);
+  protected readonly reviewing = signal<Installation | null>(null);
+  protected readonly reviewSubmitted = signal(false);
+
+  protected openCorrectiveReview(installation: Installation): void {
+    this.reviewSubmitted.set(false);
+    this.reviewing.set(installation);
+  }
 
   protected reviewInstallers(installation: Installation) {
     return this.availableInstallers().filter(candidate =>
@@ -93,6 +100,7 @@ export class InstallationsPage implements OnInit {
 
   protected correctiveReview(installation: Installation, installerId: string, reason: string): void {
     if (!installerId || !reason.trim() || this.saving()) return;
+    this.reviewSubmitted.set(true);
     this.store.correctiveReview(installation, installerId, reason.trim(), () => {
       this.reviewing.set(null);
       this.success.set('installationReview.created');

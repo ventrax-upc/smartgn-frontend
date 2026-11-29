@@ -14,6 +14,17 @@ h2 { margin: 0; }
   align-items: center;
   gap: 0.7rem;
 }
+.checkbox-option {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+}
+.checkbox-option input {
+  flex: none;
+  margin: 0;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -44,7 +55,7 @@ input[type='date'] {
   background: transparent;
   padding: 0.5rem 0.7rem;
   border: 1px solid var(--smartgn-border-strong);
-  border-radius: 7px;
+  border-radius: var(--smartgn-control-radius);
 }
 small {
   display: block;
@@ -56,28 +67,8 @@ small {
 
 .analytics select, .analytics input[type='date'] { background: var(--smartgn-input); }
 .card > p { color: var(--smartgn-muted); overflow-wrap: anywhere; }
-.alert-header, .alert-meta {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-.alert-header { justify-content: space-between; }
-.alert-header h2 { font-size: 1.125rem; overflow-wrap: anywhere; }
-.alert-meta { align-items: center; margin-top: 0.5rem; color: var(--smartgn-muted); }
-.alert-detail { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--smartgn-border); }
-.alert-detail h3 { font-size: 0.95rem; margin: 1rem 0 0.4rem; }
-.alert-detail p, .alert-detail ol { margin: 0 0 1rem; }
-.alert-detail li + li { margin-top: 0.3rem; }
-.alert-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.55rem; margin: 0; }
-.alert-facts div, .alert-delivery { background: var(--smartgn-surface-raised); border-radius: 8px; padding: 0.65rem 0.8rem; min-width: 0; }
-.alert-facts dt, .alert-delivery span { color: var(--smartgn-muted); }
-.alert-facts dd { margin: 0.2rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
-.alert-delivery { display: grid; gap: 0.3rem; margin: 0.45rem 0; overflow-wrap: anywhere; }
-
-.alert-header > div { flex: 1 1 260px; min-width: 0; }
-.alert-detail .notice-message { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-
+.reading-status { padding: 0.5rem 0.65rem; border-radius: 7px; }
+.card > .reading-status.alert-warning { color: var(--smartgn-warning); }
 .date-range {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

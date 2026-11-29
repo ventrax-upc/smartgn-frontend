@@ -1,58 +1,39 @@
 <mat-toolbar class="toolbar">
   <mat-toolbar-row class="toolbar-row">
-    <a
-      class="brand"
-      routerLink="/home"
-      [attr.aria-label]="'toolbar.home' | translate"
-    >
+    <button mat-icon-button type="button" class="icon-button sidebar-toggle"
+      [attr.aria-label]="(sidebarHidden() ? 'dashboardDesign.showSidebar' : 'dashboardDesign.hideSidebar') | translate"
+      [attr.aria-expanded]="!sidebarHidden()" aria-controls="smartgn-desktop-navigation"
+      (click)="sidebarToggled.emit()">
+      <mat-icon>{{ sidebarHidden() ? 'menu' : 'menu_open' }}</mat-icon>
+    </button>
+    <div class="brand">
       <img src="assets/smartgn-logo.png" [alt]="'ui.smartgnLogo' | translate" class="logo-image" />
       <span class="brand-name">Smart<span class="brand-accent">GN</span></span>
-    </a>
+    </div>
 
     <div class="toolbar-actions">
       <button
-        mat-icon-button
-        class="icon-button"
-        type="button"
-        [attr.aria-label]="(themeMode() === 'dark' ? 'toolbar.light-mode' : 'toolbar.dark-mode') | translate"
-        [title]="(themeMode() === 'dark' ? 'toolbar.light-mode' : 'toolbar.dark-mode') | translate"
-        (click)="toggleTheme()"
-      >
-        <mat-icon>{{ themeMode() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      </button>
-
-      <app-language-toggle />
-
-      <button
-        mat-icon-button
-        class="icon-button"
+        class="btn btn-secondary account-toggle"
         type="button"
         [attr.aria-label]="'toolbar.account' | translate"
         [matMenuTriggerFor]="accountMenu"
       >
-        <span class="avatar">{{ initials() }}</span>
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <mat-icon>expand_more</mat-icon>
       </button>
 
       <mat-menu #accountMenu="matMenu" class="smartgn-account-menu" xPosition="before">
         @if (currentUser(); as user) {
-          <div class="account-menu-header">
-            @if (profile()?.fullName; as name) {
-              <span class="account-menu-name">{{ name }}</span>
-            }
-            <span class="account-menu-email">{{ user.email }}</span>
-            <span class="account-menu-role">{{ roleKey() | translate }}</span>
-          </div>
+          <a mat-menu-item class="account-menu-profile" routerLink="/account/profile">
+            <span class="account-menu-header">
+              @if (profile()?.fullName; as name) {
+                <span class="account-menu-name">{{ name }}</span>
+              }
+              <span class="account-menu-email">{{ user.email }}</span>
+              <span class="account-menu-role">{{ roleKey() | translate }}</span>
+            </span>
+          </a>
         }
-
-        <button mat-menu-item routerLink="/account/profile">
-          <mat-icon>person</mat-icon>
-          <span>{{ 'toolbar.profile' | translate }}</span>
-        </button>
-
-        <button mat-menu-item (click)="openChangePassword()">
-          <mat-icon>lock_reset</mat-icon>
-          <span>{{ 'toolbar.change-password' | translate }}</span>
-        </button>
 
         <button mat-menu-item class="account-menu-logout" (click)="logout()">
           <mat-icon>logout</mat-icon>

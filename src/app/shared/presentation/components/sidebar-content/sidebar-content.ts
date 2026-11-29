@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,6 +24,19 @@ interface SidebarOption {
 })
 export class SidebarContent {
   private readonly authStore = inject(AuthStore);
+  readonly menuOpen = input(false);
+  readonly menuClosed = output<void>();
+  readonly menuToggle = output<void>();
+  private readonly more = viewChild<ElementRef<HTMLButtonElement>>('more');
+  protected readonly quickLinks = ['/home', '/monitoring', '/support/tickets', '/alerts'];
+
+  focusMore(): void {
+    this.more()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  protected closeMenu(): void {
+    if (this.menuOpen()) this.menuClosed.emit();
+  }
 
   private readonly principalOptions: SidebarOption[] = [
     { link: '/home', label: 'sidebar.home', icon: 'grid_view' },
@@ -79,4 +92,26 @@ export class SidebarContent {
     if (this.authStore.isSuperAdmin()) return this.adminOptions;
     return this.authStore.isDelegated() ? this.delegatedOptions : this.principalOptions;
   });
+
+  protected readonly shortcuts = computed(() => this.quickLinks.flatMap((link) =>
+    this.options().filter((option) => option.link === link),
+  ));
+
+  protected readonly groups = computed(() => [
+    { label: 'dashboardDesign.operations', items: this.options().filter(({link}) => link === '/home' || link.startsWith('/installation/') || link === '/monitoring') },
+    { label: 'dashboardDesign.accessAndBilling', items: this.options().filter(({link}) => link === '/account/subusers' || link.startsWith('/payments/')) },
+    { label: 'dashboardDesign.supportAndAccount', items: this.options().filter(({link}) => link === '/alerts' || link.startsWith('/support/') || link === '/account/profile') },
+  ].filter((group) => group.items.length));
+  private readonly footerLinks = ['/support/guides', '/account/profile'];
+  protected readonly desktopGroups = computed(() => [
+    ...this.groups().map((group) => ({
+      label: group.label,
+      items: group.items.filter((option) => !this.footerLinks.includes(option.link)),
+    })).filter((group) => group.items.length),
+    { label: '', items: this.options().filter((option) => this.footerLinks.includes(option.link)) },
+  ]);
+
+  protected readonly moreGroups = computed(() => this.groups().map((group) => ({
+    ...group, items: group.items.filter((option) => !this.quickLinks.includes(option.link)),
+  })).filter((group) => group.items.length));
 }

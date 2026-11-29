@@ -1,15 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatToolbar, MatToolbarRow } from '@angular/material/toolbar';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthStore } from '../../../../modules/iam/application/auth.store';
-import { LanguageToggle } from '../language-toggle/language-toggle';
-import { ThemeService } from '../../../application/theme.service';
-import { ChangePasswordDialog } from '../../../../modules/iam/presentation/views/change-password-dialog/change-password-dialog';
 
 @Component({
   selector: 'app-toolbar-content',
@@ -23,18 +19,17 @@ import { ChangePasswordDialog } from '../../../../modules/iam/presentation/views
     MatMenuItem,
     MatMenuTrigger,
     TranslatePipe,
-    LanguageToggle,
   ],
   templateUrl: './toolbar-content.html',
   styleUrl: './toolbar-content.css',
 })
 export class ToolbarContent {
+  readonly sidebarHidden = input(false);
+  readonly sidebarToggled = output<void>();
+
   private readonly authStore = inject(AuthStore);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
-  private readonly themeService = inject(ThemeService);
 
-  protected readonly themeMode = this.themeService.mode;
 
   protected readonly currentUser = this.authStore.currentUser;
   protected readonly profile = this.authStore.profile;
@@ -45,16 +40,8 @@ export class ToolbarContent {
     return this.authStore.isDelegated() ? 'toolbar.role.delegated' : 'toolbar.role.owner';
   });
 
-  protected toggleTheme(): void {
-    this.themeService.toggle();
-  }
-
   protected logout(): void {
     this.authStore.logout();
     this.router.navigate(['/sign-in']);
-  }
-
-  protected openChangePassword(): void {
-    this.dialog.open(ChangePasswordDialog, { width: '440px', maxWidth: 'calc(100vw - 2rem)' });
   }
 }

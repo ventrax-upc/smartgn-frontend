@@ -43,7 +43,7 @@
           <h2 class="card-title">{{ 'ui.reportedIssue' | translate }}</h2>
           <p class="ticket-description">{{ current.message }}</p>
           <div class="thread-meta">
-            <span class="cell-muted">{{ 'ui.created' | translate }} {{ current.createdAt | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}</span>
+            <span class="cell-muted">{{ 'ui.lastUpdated' | translate }} {{ current.updatedAt | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}</span>
             @if (current.resolvedAt) {
               <span class="cell-muted">{{ 'ui.resolved' | translate }} {{ current.resolvedAt | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}</span>
             }
@@ -103,6 +103,27 @@
             <span class="chip">{{ photos().length }} {{ 'ui.attached' | translate }}</span>
           </div>
 
+          @if (previewPhoto(); as preview) {
+            <ng-template appFormDialog (dismissed)="closePhoto()">
+              <section class="secondary-form-dialog photo-preview">
+                @let photoName = preview.photo.originalFilename || ('ui.ticketPhotoFallback' | translate: { number: preview.number });
+                <h2 id="secondary-form-title">{{ photoName }}</h2>
+                @if (previewError()) {
+                  <p class="alert alert-error" role="alert">{{ 'ui.photoPreviewUnavailable' | translate }}</p>
+                } @else if (previewUrl(); as url) {
+                  <img [src]="url" [alt]="photoName" (error)="previewError.set(true)" />
+                } @else {
+                  <app-loading-state messageKey="ui.loading" />
+                }
+                <div class="form-actions">
+                  <button class="btn btn-secondary" type="button" (click)="closePhoto()">
+                    <mat-icon>close</mat-icon> {{ 'ui.close' | translate }}
+                  </button>
+                </div>
+              </section>
+            </ng-template>
+          }
+
           @if (photos().length === 0) {
             <p class="cell-muted">{{ 'ui.noPhotosAttachedToThisTicket' | translate }}</p>
           } @else {
@@ -110,13 +131,9 @@
               @for (photo of photos(); track photo.id) {
                 <li>
                   <mat-icon>image</mat-icon>
-                  @if (photo.isUrl) {
-                    <a [href]="photo.objectReference" target="_blank" rel="noopener">
-                      {{ photo.objectReference }}
-                    </a>
-                  } @else {
-                    <span class="mono">{{ photo.objectReference }}</span>
-                  }
+                  <button class="photo-link" type="button" (click)="openPhoto(photo, $index + 1)">
+                    {{ photo.originalFilename || ('ui.ticketPhotoFallback' | translate: { number: $index + 1 }) }}
+                  </button>
                   <span class="cell-muted">{{ photo.uploadedAt | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}</span>
                 </li>
               }
@@ -180,7 +197,7 @@
 
           @if (isPrincipal() && current.status === 'RESOLVED') {
             <div class="divider"></div>
-            <button class="btn btn-secondary" type="button" (click)="closeTicket()" [disabled]="saving()">
+            <button class="btn btn-primary" type="button" (click)="closeTicket()" [disabled]="saving()">
               <mat-icon>lock</mat-icon>
               {{ 'ui.closeTicket' | translate }}
             </button>
@@ -233,7 +250,7 @@
                     }
                     @if (isSuperAdmin() && current.status === 'RESOLVED' && visit.isCompleted && canRequestCorrective(visit)) {
                       <button class="btn btn-secondary btn-sm" type="button" (click)="openVisitForm(visit.id)">
-                        {{ 'correctiveVisit.title' | translate }}
+                        <mat-icon>event_repeat</mat-icon> {{ 'correctiveVisit.title' | translate }}
                       </button>
                     }
                     @if (visit.requestedWindowStart) {
@@ -293,7 +310,7 @@
                     }
 
                     @if (visit.status === 'ASSIGNED' || visit.status === 'SCHEDULED') {
-                      <button type="button" class="btn btn-secondary" [disabled]="visitsStore.saving()" (click)="visitsStore.advanceVisit(visit)">
+                      <button type="button" class="btn btn-primary" [disabled]="visitsStore.saving()" (click)="visitsStore.advanceVisit(visit)">
                         <mat-icon>{{ visit.status === 'ASSIGNED' ? 'event_available' : 'play_arrow' }}</mat-icon> {{ visit.status === 'ASSIGNED' ? ('ui.scheduleVisit' | translate) : ('ui.startVisit' | translate) }}
                       </button>
                     }

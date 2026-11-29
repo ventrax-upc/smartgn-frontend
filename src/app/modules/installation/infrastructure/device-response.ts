@@ -43,4 +43,9 @@ export interface RegisterDeviceResource {
   replacementGapReason?: string;
 }
 
-export type DeviceResponse = (DeviceResource | { device: DeviceResource })[];
+export interface DeviceConnectivity {
+  connectionState: 'CONNECTED' | 'DISCONNECTED' | 'UNAVAILABLE';
+  lastContact: string | null;
+}
+
+export type DeviceResponse = (DeviceResource | ({ device: DeviceResource } & Partial<DeviceConnectivity>))[];

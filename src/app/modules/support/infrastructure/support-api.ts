@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { EMPTY, Observable, catchError, expand, map, of, reduce, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { KnowledgeArticle } from '../domain/model/knowledge-article.entity';
 import { ServiceRating } from '../domain/model/service-rating.entity';
@@ -105,8 +105,10 @@ export class SupportApi {
 
   /* Tickets ----------------------------------------------------------- */
 
-  getTickets(): Observable<Ticket[]> {
-    return this.http.get<TicketResource[]>(`${this.url}/tickets`).pipe(
+  getTickets(recentActivity = false): Observable<Ticket[]> {
+    return this.http.get<TicketResource[]>(`${this.url}/tickets`, {
+      params: recentActivity ? { recentActivity } : {},
+    }).pipe(
       map((resources) => this.ticketAssembler.toEntitiesFromResponse(resources)),
       catchError((err) => throwError(() => this.toError(err, 'Could not load tickets.'))),
     );
@@ -152,10 +154,19 @@ export class SupportApi {
   /* Photos ------------------------------------------------------------ */
 
   getPhotos(ticketId: string): Observable<TicketPhoto[]> {
-    return this.http.get<PhotoResource[]>(`${this.url}/tickets/${ticketId}/photos`).pipe(
+    const url = `${this.url}/tickets/${ticketId}/photos`;
+    const size = 100;
+    const load = (page: number) => this.http.get<PhotoResource[]>(url, { params: { page, size } });
+    return load(0).pipe(
+      expand((rows, page) => rows.length === size && !environment.showDemoAccounts ? load(page + 1) : EMPTY),
+      reduce((all, rows) => all.concat(rows), [] as PhotoResource[]),
       map((resources) => this.photoAssembler.toEntitiesFromResponse(resources)),
       catchError((err) => throwError(() => this.toError(err, 'Could not load the ticket photos.'))),
     );
+  }
+
+  downloadPhoto(ticketId: string, photoId: string): Observable<Blob> {
+    return this.http.get(`${this.url}/tickets/${ticketId}/photos/${photoId}/download`, { responseType: 'blob' });
   }
 
   addPhoto(ticketId: string, input: PhotoInputResource): Observable<TicketPhoto> {
@@ -229,10 +240,10 @@ export class SupportApi {
       );
   }
 
-  scheduleVisit(visit: Visit): Observable<Visit> {
-    return this.http.post<VisitResource>(`${this.url}/visits/${visit.id}/schedule`, {
-      requestedWindowStart: visit.requestedWindowStart,
-      requestedWindowEnd: visit.requestedWindowEnd,
+  scheduleVisit(visitId: string, start: string, end: string): Observable<Visit> {
+    return this.http.post<VisitResource>(`${this.url}/visits/${visitId}/schedule`, {
+      requestedWindowStart: start,
+      requestedWindowEnd: end,
     }).pipe(map((resource) => this.visitAssembler.toEntityFromResource(resource)));
   }
 

@@ -39,15 +39,14 @@
         } @else {
           <div class="choices">
             @for (meter of eligible(); track meter.id) {
-              <label
-                ><input
-                  type="checkbox"
+              <label class="checkbox-option">
+                <input type="checkbox"
                   [checked]="ids.includes(meter.id)"
                   [disabled]="ids.length >= 100 && !ids.includes(meter.id)"
                   (change)="toggle(meter.id, $any($event.target).checked)"
                 />
-                {{ meter.displayName }}</label
-              >
+                <span>{{ meter.displayName }}</span>
+              </label>
             }
           </div>
           <div class="date-range">
@@ -55,9 +54,10 @@
             <label>{{ 'ui.to' | translate }} <input type="date" [(ngModel)]="to" name="to" required /></label>
           </div>
           @if (mode() === 'pro') {
-            <label
-              ><input type="checkbox" [(ngModel)]="compare" name="compare" /> {{ 'ui.compareWithAnotherPeriod' | translate }}</label
-            >
+            <label class="checkbox-option">
+              <input type="checkbox" [(ngModel)]="compare" name="compare" />
+              <span>{{ 'ui.compareWithAnotherPeriod' | translate }}</span>
+            </label>
             @if (compare) {
               <div class="date-range">
                 <label
@@ -85,42 +85,55 @@
   @if (busy()) {
     <app-loading-state messageKey="ui.loading" />
   }
-  @if (reading(); as live) {
+  @if (mode() === 'live' && ids.length) {
     <section class="card">
       <h2>{{ label(ids[0]) }}</h2>
-      @if (live.measuredAt) {
-        <p>
-          {{ live.measuredAt | date: 'medium' : undefined : lang() }} ·
-          {{ live.freshness === 'current' ? ('ui.recentReading' | translate) : ('ui.delayedReading' | translate) }}
+      @if (reading(); as live) {
+        <p class="reading-status" [class.alert-warning]="readingStatus() !== 'ui.recentReading'">
+          {{ readingStatus() | translate }}
+          @if (connectivity()?.lastContact; as contact) {
+            · {{ 'ui.lastDeviceContact' | translate }} {{ contact | date: 'medium' : undefined : lang() }}
+          }
         </p>
-        <div class="metrics">
-          <div>
-            <span>{{ 'ui.cumulativeVolume' | translate }}</span
-            ><strong>{{ (live.totalVolumeM3 | number: undefined : lang()) ?? '—' }} m³</strong>
+        @if (live.measuredAt) {
+          <p>
+            {{ live.measuredAt | date: 'medium' : undefined : lang() }}
+          </p>
+          <div class="metrics">
+            <div>
+              <span>{{ 'ui.cumulativeVolume' | translate }}</span
+              ><strong>{{ (live.totalVolumeM3 | number: undefined : lang()) ?? '—' }} m³</strong>
+            </div>
+            <div>
+              <span>{{ 'ui.pressure' | translate }}</span><strong>{{ (live.pressureKpa | number: undefined : lang()) ?? '—' }} kPa</strong>
+            </div>
+            <div>
+              <span>{{ 'ui.flowRate' | translate }}</span>
+              <strong>{{ live.flowM3PerHour == null ? ('ui.noData' | translate) : (live.flowM3PerHour | number: undefined : lang()) + ' m³/h' }}</strong>
+            </div>
+            <div>
+              <span>{{ 'ui.gasPresence' | translate }}</span
+              ><strong>{{
+                live.gasDetected == null
+                  ? ('ui.noData' | translate)
+                  : live.gasDetected
+                    ? ('ui.detected' | translate)
+                    : ('ui.notDetected' | translate)
+              }}</strong>
+            </div>
+            <div>
+              <span>{{ 'ui.valve' | translate }}</span
+              ><strong>{{
+                live.valveOpen == null ? ('ui.noData' | translate) : live.valveOpen ? ('ui.valveOpen' | translate) : ('ui.valveClosed' | translate)
+              }}</strong>
+            </div>
           </div>
-          <div>
-            <span>{{ 'ui.pressure' | translate }}</span><strong>{{ (live.pressureKpa | number: undefined : lang()) ?? '—' }} kPa</strong>
-          </div>
-          <div>
-            <span>{{ 'ui.gasPresence' | translate }}</span
-            ><strong>{{
-              live.gasDetected == null
-                ? ('ui.noData' | translate)
-                : live.gasDetected
-                  ? ('ui.detected' | translate)
-                  : ('ui.notDetected' | translate)
-            }}</strong>
-          </div>
-          <div>
-            <span>{{ 'ui.valve' | translate }}</span
-            ><strong>{{
-              live.valveOpen == null ? ('ui.noData' | translate) : live.valveOpen ? ('ui.valveOpen' | translate) : ('ui.valveClosed' | translate)
-            }}</strong>
-          </div>
-        </div>
-      } @else {
-        <p>{{ 'ui.thisMeterHasNoReadingsYet' | translate }}</p>
+        } @else {
+          <p>{{ 'ui.thisMeterHasNoReadingsYet' | translate }}</p>
+        }
       }
+      <app-consumption-chart [rows]="flowChart()" [lang]="lang()" [showWhenEmpty]="true"
+        titleKey="ui.recentFlowSamples" unit="m³/h" />
     </section>
   }
   @if (history(); as result) {
@@ -130,6 +143,7 @@
         {{ result.totalVolumeM3 | number: undefined : lang() }} m³ ·
         {{ result.totalEstimatedCost | currency: result.currency : 'symbol' : undefined : lang() }} {{ 'ui.estimated' | translate }}
       </p>
+      <app-consumption-chart [rows]="historyChart()" [lang]="lang()" titleKey="ui.dailyConsumption" />
       <div class="table-wrap">
         <table class="table">
           <thead>
@@ -175,6 +189,7 @@
           {{ 'ui.consumptionDifference' | translate }} · {{ result.totalVolumeM3 - previous.totalVolumeM3 | number: undefined : lang() }} m³
         </p>
       }
+      <app-consumption-chart [rows]="reportChart()" [lang]="lang()" titleKey="ui.periodConsumptionComparison" />
       <div class="table-wrap">
         <table class="table">
           <thead>

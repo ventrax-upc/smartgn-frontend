@@ -49,6 +49,7 @@ export interface TicketResource {
   message: string;
   status: TicketStatus;
   createdAt: string;
+  updatedAt?: string;
   resolvedAt: string | null;
   closedAt: string | null;
 }
@@ -76,7 +77,7 @@ export interface ReplyInputResource {
 export interface PhotoResource {
   photoId: string;
   ticketId: string;
-  objectReference: string;
+  originalFilename?: string | null;
   uploadedByAccountId: string;
   uploadedAt: string;
 }

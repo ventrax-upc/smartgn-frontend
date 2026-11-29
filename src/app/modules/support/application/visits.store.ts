@@ -150,8 +150,24 @@ export class VisitsStore {
   advanceVisit(visit: Visit): void {
     if (this.savingSignal() || (visit.status !== 'ASSIGNED' && visit.status !== 'SCHEDULED')) return;
     this.errorSignal.set(null);
+    let request = this.api.startVisit(visit.id);
+    if (visit.status === 'ASSIGNED') {
+      const { requestedWindowStart, requestedWindowEnd } = visit;
+      if (!requestedWindowStart || !requestedWindowEnd) {
+        this.errorSignal.set('ui.visitWindowMissing');
+        return;
+      }
+      const now = Date.now();
+      const start = Date.parse(requestedWindowStart) > now
+        ? requestedWindowStart
+        : new Date(now + 30_000).toISOString();
+      if (Date.parse(start) >= Date.parse(requestedWindowEnd)) {
+        this.errorSignal.set('ui.visitWindowExpired');
+        return;
+      }
+      request = this.api.scheduleVisit(visit.id, start, requestedWindowEnd);
+    }
     this.savingSignal.set(true);
-    const request = visit.status === 'ASSIGNED' ? this.api.scheduleVisit(visit) : this.api.startVisit(visit.id);
     request.subscribe({
       next: (updated) => {
         this.merge([updated]);

@@ -10,7 +10,7 @@ The SPA sends requests to the SmartGN API Gateway through `/api/v1`. English is 
 
 ## Run locally
 
-The [integrated startup guide](https://github.com/ventrax-upc/smartgn-api-gateway/blob/develop/README.md#start-all-13-repositories-locally) covers all 13 repositories. The commands below describe this component.
+The [integrated startup guide](https://github.com/ventrax-upc/smartgn-api-gateway/blob/main/README.md#start-all-13-repositories-locally) covers all 13 repositories. The commands below describe this component.
 
 Use Docker with Compose and PowerShell 7. These commands assume the `SmartGN` backend workspace and `smartgn-frontend` are siblings. Run them from the frontend repository:
 
@@ -77,7 +77,7 @@ Use the integrated Gateway and a provisioned account to verify sign-in, consumpt
 
 ## Deploy the SPA with the backend on AWS
 
-Use the [Gateway AWS guide](https://github.com/ventrax-upc/smartgn-api-gateway/blob/develop/README.md#deploy-the-backend-and-spa-on-aws)
+Use the [Gateway AWS guide](https://github.com/ventrax-upc/smartgn-api-gateway/blob/main/README.md#deploy-the-backend-and-spa-on-aws)
 to publish the 12 images and start the shared stack on EC2. The image for
 this repository is `<namespace>/smartgn:<release>-frontend`. The registry
 overlay uses it with `compose.frontend.yml` and the Gateway's base Compose.

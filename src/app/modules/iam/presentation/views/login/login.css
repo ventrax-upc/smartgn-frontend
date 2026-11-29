@@ -1,1 +1,39 @@
 @import '../auth-shared.css';
+
+.auth-body {
+  min-height: calc(100dvh - 75px);
+}
+
+.auth-form-panel {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: clamp(24px, 6vw, 52px) clamp(16px, 5vw, 32px);
+}
+
+.auth-form-wrap form {
+  display: grid;
+  gap: 16px;
+}
+
+.login-field {
+  display: grid;
+  gap: 6px;
+}
+
+.login-field .field-label,
+.login-field .field-row,
+.login-field .input-box,
+.login-field .field-error,
+.auth-form-wrap .form-error {
+  margin-block: 0;
+}
+
+.login-field .input-box {
+  box-sizing: border-box;
+  min-height: 44px;
+}
+
+.auth-form-wrap .submit-button {
+  margin-block-start: 4px;
+}

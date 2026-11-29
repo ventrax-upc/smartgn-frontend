@@ -35,33 +35,28 @@ export const IAM_ROUTES: Routes = [
 // Authenticated account routes mounted inside the shared layout.
 export const IAM_ACCOUNT_ROUTES: Routes = [
   {
-    path: 'account',
-    children: [
-      {
-        path: '',
-        pathMatch: 'full',
-        redirectTo: 'profile',
-      },
-      {
-        path: 'profile',
-        loadComponent: () => import('./views/profile/profile').then((m) => m.ProfilePage),
-      },
-      {
-        path: 'profile/privacy-policy',
-        data: { document: 'privacy' },
-        loadComponent: () => import('./views/profile/profile-legal').then((m) => m.ProfileLegalPage),
-      },
-      {
-        path: 'profile/terms-and-conditions',
-        data: { document: 'terms' },
-        loadComponent: () => import('./views/profile/profile-legal').then((m) => m.ProfileLegalPage),
-      },
-      {
-        path: 'subusers',
-        canActivate: [principalGuard],
-        loadComponent: () =>
-          import('./views/subusers/subusers').then((m) => m.SubusersPage),
-      },
-    ],
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'profile',
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./views/profile/profile').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'profile/privacy-policy',
+    data: { document: 'privacy' },
+    loadComponent: () => import('./views/profile/profile-legal').then((m) => m.ProfileLegalPage),
+  },
+  {
+    path: 'profile/terms-and-conditions',
+    data: { document: 'terms' },
+    loadComponent: () => import('./views/profile/profile-legal').then((m) => m.ProfileLegalPage),
+  },
+  {
+    path: 'subusers',
+    canActivate: [principalGuard],
+    loadComponent: () =>
+      import('./views/subusers/subusers').then((m) => m.SubusersPage),
   },
 ];

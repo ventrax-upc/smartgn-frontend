@@ -85,7 +85,7 @@ export class TicketsStore {
   load(onLoaded?: (tickets: Ticket[]) => void): void {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
-    this.api.getTickets().subscribe({
+    this.api.getTickets(this.authStore.isSuperAdmin()).subscribe({
       next: (items) => {
         this.itemsSignal.set(items);
         this.loadingSignal.set(false);
@@ -183,6 +183,7 @@ export class TicketsStore {
         next: (reply) => {
           this.repliesSignal.update((items) => [...items, reply]);
           this.savingSignal.set(false);
+          this.refreshTicketActivity(ticketId);
           callbacks?.onSuccess?.(reply);
         },
         error: (err) => {
@@ -211,6 +212,7 @@ export class TicketsStore {
         next: (photo) => {
           this.photosSignal.update((items) => [...items, photo]);
           this.savingSignal.set(false);
+          this.refreshTicketActivity(ticketId);
           callbacks?.onSuccess?.(photo);
         },
         error: (err) => {
@@ -220,6 +222,15 @@ export class TicketsStore {
           callbacks?.onError?.(message);
         },
       });
+  }
+
+  private refreshTicketActivity(ticketId: string): void {
+    this.api.getTicket(ticketId).subscribe({
+      next: (ticket) => {
+        if (this.selectedSignal()?.id === ticketId) this.selectedSignal.set(ticket);
+      },
+      error: () => undefined,
+    });
   }
 
   submitRating(

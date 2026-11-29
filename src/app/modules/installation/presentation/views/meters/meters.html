@@ -8,6 +8,13 @@
       </p>
     </div>
   </header>
+  @if (ticketOpened()) {
+    <p class="alert alert-success" role="status">{{ 'ui.ticketOpenedOurTeamWillReplyShortly' | translate }}</p>
+  }
+  @if (ticketMeterId(); as meterId) {
+    <app-open-ticket-dialog [initialMeterId]="meterId"
+      (created)="ticketCreated()" (cancelled)="ticketMeterId.set(null)" />
+  }
 
   @if (error(); as message) {
     <div class="alert alert-error" role="alert">{{ message | translate }}</div>
@@ -66,12 +73,14 @@
             }
           </div>
 
-          <div class="meter-actions">
-            <a class="btn btn-secondary btn-sm" [routerLink]="['/support/tickets']" [queryParams]="{ meterId: meter.id }">
-              <mat-icon>support_agent</mat-icon>
-              {{ 'ui.openSupportTicket' | translate }}
-            </a>
-          </div>
+          @if (meter.active && meter.has('USE_TICKETS')) {
+            <div class="meter-actions">
+              <button class="btn btn-secondary btn-sm" type="button" (click)="openTicket(meter.id)">
+                <mat-icon>support_agent</mat-icon>
+                {{ 'ui.openSupportTicket' | translate }}
+              </button>
+            </div>
+          }
         </article>
       }
     </div>

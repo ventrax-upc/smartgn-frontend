@@ -68,6 +68,7 @@ export class TicketAssembler {
       message: resource.message,
       status: resource.status,
       createdAt: resource.createdAt,
+      updatedAt: resource.updatedAt,
       resolvedAt: resource.resolvedAt,
       closedAt: resource.closedAt,
     });
@@ -101,7 +102,7 @@ export class PhotoAssembler {
     return new TicketPhoto({
       id: resource.photoId,
       ticketId: resource.ticketId,
-      objectReference: resource.objectReference,
+      originalFilename: resource.originalFilename ?? null,
       uploadedByAccountId: resource.uploadedByAccountId,
       uploadedAt: resource.uploadedAt,
     });

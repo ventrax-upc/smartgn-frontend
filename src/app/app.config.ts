@@ -12,7 +12,7 @@ import { apiInterceptor } from './shared/infrastructure/api.interceptor';
 */
 
 import { routes } from './app.routes';
-import {provideAnimationsAsync} from '@angular/platform-browser/animations/async';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 
 // Lets DatePipe/CurrencyPipe format with Spanish month names when the UI language is 'es'.
 registerLocaleData(localeEs);
@@ -23,13 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([apiInterceptor])),
 
-    /*
-      provideAnimationsAsync enables Angular Material animations (used
-      by MatDialog, MatSelect, mat-form-field, etc). The async variant
-      loads the animations bundle lazily, so it only ships when a
-      component actually needs it.
-    */
-    provideAnimationsAsync(),
+    provideAnimationsAsync('noop'),
 
     provideTranslateService({
       fallbackLang: 'en',

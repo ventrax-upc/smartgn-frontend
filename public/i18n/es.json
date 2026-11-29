@@ -1,5 +1,25 @@
 {
+  "dashboardDesign": {
+    "showSidebar": "Expandir menú lateral",
+    "hideSidebar": "Contraer menú lateral",
+    "operations": "Operaciones",
+    "accessAndBilling": "Acceso y facturación",
+    "supportAndAccount": "Soporte",
+    "usage": "Consumo",
+    "more": "Más",
+    "allSections": "Todas las secciones",
+    "openTicket": "Abrir ticket"
+  },
+  "profileSettings": {
+    "preferences": "Preferencias",
+    "theme": "Apariencia",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "language": "Idioma",
+    "security": "Seguridad"
+  },
   "apiErrors": {
+    "deviceBufferNotDrained": "Aún no se ha confirmado el vaciado del búfer de telemetría anterior. Verifica su estado antes de reasociar el dispositivo.",
     "unexpected": "No se pudo completar la solicitud. Inténtalo de nuevo.",
     "offline": "No se pudo establecer la conexión. Comprueba tu conexión e inténtalo de nuevo.",
     "invalidRequest": "Revisa los datos e inténtalo de nuevo.",
@@ -45,6 +65,7 @@
     "profile": "Perfil"
   },
   "shared": {
+    "skipToContent": "Saltar al contenido principal",
     "sidebar-aria": "Navegación principal",
     "confirm-dialog": {
       "confirm": "Confirmar",
@@ -113,6 +134,13 @@
     }
   },
   "home": {
+    "installationActivity": "Actividad de instalaciones",
+    "viewInstallations": "Ver instalaciones",
+    "monthToDate": "Consumo de este mes",
+    "viewConsumptionHistory": "Ver historial de consumo",
+    "gasUsed": "Gas consumido",
+    "summaryUnavailable": "Resumen no disponible temporalmente.",
+    "notEnoughReadings": "Aún no hay suficientes lecturas para calcular el consumo de este mes.",
     "eyebrow": "Resumen de SmartGN",
     "greeting": {
       "morning": "Buenos días",
@@ -151,11 +179,6 @@
       "visits": "Visitas",
       "technicians": "técnicos disponibles",
       "openVisits": "visitas abiertas"
-    },
-    "ticketStatus": {
-      "title": "Estado de tickets",
-      "open": "Abrir",
-      "tickets": "tickets"
     },
     "status": {
       "OPEN": "Abierto",
@@ -371,6 +394,10 @@
     "consumption": "Consumo",
     "consumptionAndReports": "Consumo y reportes",
     "consumptionDifference": "Diferencia de consumo",
+    "dailyConsumption": "Consumo diario",
+    "periodConsumptionComparison": "Consumo por período del reporte",
+    "recentFlowSamples": "Lecturas recientes de caudal",
+    "selectedPeriod": "Período seleccionado",
     "consumptionForThePeriod": "Consumo del periodo",
     "consumptionHistory": "Consumo histórico",
     "contact": "Contacto",
@@ -396,6 +423,12 @@
     "default": "Predeterminada",
     "defaultPaymentMethodUpdated": "Se actualizó el método de pago predeterminado.",
     "delayedData": "Datos demorados",
+    "navigationMenu": "Menú de navegación",
+    "connectionStatusUnavailable": "Estado de conexión no disponible",
+    "lastDeviceContact": "Último contacto con el dispositivo",
+    "flowRate": "Caudal instantáneo",
+    "liveConsumptionOverview": "Consumo en vivo",
+    "liveReadingsUnavailable": "Lecturas en vivo no disponibles temporalmente",
     "delayedReading": "Lectura demorada",
     "delegatedAccess": "Acceso delegado",
     "delegatedAccessWithoutSharingYourPassword": "Acceso delegado sin compartir tu contraseña",
@@ -501,6 +534,7 @@
     "loadingTicket": "Cargando ticket…",
     "loadingTickets": "Cargando tickets…",
     "loadingVisits": "Cargando visitas…",
+    "locationUnavailable": "Ubicación no disponible",
     "location": "Ubicación",
     "mainKitchen": "Cocina principal",
     "makeDefault": "Marcar como predeterminada",
@@ -530,6 +564,8 @@
     "noPasswordEverDisplayedInTheApp": "Las contraseñas de la cuenta se mantienen privadas",
     "noPaymentMethods": "No hay métodos de pago",
     "noPaymentsYet": "Aún no hay pagos",
+    "ticketPhotoFallback": "Foto {{number}}",
+    "photoPreviewUnavailable": "No se pudo abrir esta foto.",
     "noPhotosAttachedToThisTicket": "Este ticket no tiene fotos adjuntas.",
     "noRepliesYetAddTheFirstMessage": "Aún no hay respuestas. Agrega el primer mensaje.",
     "noSubusersYet": "Aún no hay subusuarios",
@@ -548,6 +584,7 @@
     "openArticle": "Abrir artículo",
     "openATicket": "Abrir un ticket",
     "openATicketWhenAGuideDoes": "Abre un ticket si una guía no resuelve el problema.",
+    "lastUpdated": "Última actualización",
     "opened": "Apertura",
     "opening": "Abriendo…",
     "openInstallations": "Instalaciones abiertas",
@@ -624,6 +661,7 @@
     "registerTechniciansAndReviewTheAssignmentPool": "Registra técnicos y consulta quiénes están activos y disponibles para una asignación.",
     "registerTheMeterExactlyAsItAppears": "Registra el medidor tal como aparece en la etiqueta del dispositivo.",
     "registrationReturnsACredentialOnceAndLeaves": "El registro muestra la credencial una sola vez. El dispositivo queda pendiente hasta que el broker y telemetría lo confirmen.",
+    "notificationMessage": "Mensaje de la notificación",
     "relatedNotifications": "Avisos asociados",
     "remove": "Quitar",
     "repeatTheNewPassword": "Repite la nueva contraseña",
@@ -645,7 +683,10 @@
     "revocableAtAnyTime": "Revocable en cualquier momento",
     "revoke": "Revocar",
     "role": "Rol",
-    "rotate": "Rotar",
+    "reassociateDevice": "Reasociar dispositivo",
+    "reassociationDescription": "Selecciona una instalación en curso. La reasociación emite credenciales nuevas tras confirmar el vaciado del búfer de telemetría anterior.",
+    "noEligibleDeviceInstallation": "No hay una instalación en curso apta para esta operación.",
+    "rotate": "Renovar credenciales",
     "runQuery": "Consultar",
     "safetyGuides": "Guías preventivas",
     "saveAccess": "Guardar acceso",
@@ -654,6 +695,8 @@
     "saveNewPassword": "Guardar contraseña nueva",
     "saveProfile": "Guardar perfil",
     "saving": "Guardando…",
+    "visitWindowMissing": "Esta visita no tiene una ventana de disponibilidad.",
+    "visitWindowExpired": "La ventana de disponibilidad ya venció o termina demasiado pronto. Coordina un nuevo horario antes de programar la visita.",
     "scheduleVisit": "Programar visita",
     "scoped": "Acceso limitado",
     "score": "Puntuación",
@@ -698,6 +741,7 @@
     "subusers": "Subusuarios",
     "superadminAccountsOperateInstallationsDevicesInstallersAnd": "Las cuentas SuperAdmin gestionan instalaciones, dispositivos, instaladores y soporte.",
     "supplyPoint": "Punto de suministro",
+    "propertyId": "ID de la propiedad",
     "supplyPointId": "ID del punto de suministro",
     "supplyPointRegistered": "Se registró el punto de suministro.",
     "supplyPoints": "Puntos de suministro",

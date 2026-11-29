@@ -21,6 +21,7 @@ export class Installation implements BaseEntity {
   private readonly _version: number;
   private readonly _propertyName: string;
   private readonly _pointName: string;
+  readonly address: string;
   private readonly _installerName: string;
   private readonly _deviceSerialNumber: string;
 
@@ -35,8 +36,9 @@ export class Installation implements BaseEntity {
     createdAt: string;
     completedAt?: string | null;
     version?: number;
-    propertyName?: string;
-    pointName?: string;
+    address?: string | null;
+    propertyName?: string | null;
+    pointName?: string | null;
     installerName?: string;
     deviceSerialNumber?: string;
   }) {
@@ -52,8 +54,30 @@ export class Installation implements BaseEntity {
     this._version = props.version ?? 0;
     this._propertyName = props.propertyName ?? '';
     this._pointName = props.pointName ?? '';
+    this.address = props.address ?? '';
     this._installerName = props.installerName ?? '';
     this._deviceSerialNumber = props.deviceSerialNumber ?? '';
+  }
+
+  withLocationFrom(previous: Installation): Installation {
+    if (this.propertyId !== previous.propertyId || this.pointId !== previous.pointId) return this;
+    return new Installation({
+      id: this.id,
+      accountId: this.accountId,
+      propertyId: this.propertyId,
+      pointId: this.pointId,
+      installerId: this.installerId,
+      status: this.status,
+      deviceId: this.deviceId,
+      createdAt: this.createdAt,
+      completedAt: this.completedAt,
+      version: this.version,
+      propertyName: this.propertyName || previous.propertyName,
+      pointName: this.pointName || previous.pointName,
+      address: this.address || previous.address,
+      installerName: this.installerName,
+      deviceSerialNumber: this.deviceSerialNumber,
+    });
   }
 
   get id(): string {

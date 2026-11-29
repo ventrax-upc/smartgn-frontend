@@ -6,9 +6,16 @@ export interface Reading {
   measuredAt: string | null;
   totalVolumeM3: number | null;
   pressureKpa: number | null;
+  flowM3PerHour?: number | null;
+  deviceConnected?: boolean | null;
   gasDetected: boolean | null;
   valveOpen: boolean | null;
   freshness: string;
+}
+
+export interface MeterReading extends Reading {
+  meterId: string;
+  recentFlow?: { measuredAt: string; flowM3PerHour: number }[] | null;
 }
 
 export interface ConsumptionRow {
@@ -18,12 +25,14 @@ export interface ConsumptionRow {
 }
 
 export interface Consumption {
+  dailyConsumption?: { date: string; volumeM3: number }[];
   currency: string;
   totalVolumeM3: number;
   totalEstimatedCost: number;
   meters: (ConsumptionRow & {
     monthlyEstimateM3: number | null;
     monthlyEstimateCost: number | null;
+    readingsCount: number;
     stale: boolean;
   })[];
 }
@@ -37,6 +46,7 @@ export interface Report {
 
 export interface Alert {
   id: number;
+  propertyId?: string;
   supplyPointId: string;
   ruleName: string;
   metric: string;
@@ -73,6 +83,10 @@ export class AnalyticsApi {
 
   live(meterId: string) {
     return this.http.get<Reading>(this.base + '/analytics/live', { params: { meterId } });
+  }
+
+  liveOverview(meterIds: string[], includeRecentFlow = false) {
+    return this.http.get<MeterReading[]>(this.base + '/analytics/live/overview', { params: includeRecentFlow ? { meterIds, includeRecentFlow } : { meterIds } });
   }
 
   consumption(meterIds: string[], from: string, to: string) {

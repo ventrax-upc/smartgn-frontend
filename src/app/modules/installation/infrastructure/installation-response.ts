@@ -12,8 +12,9 @@ export interface InstallationResource extends BaseResource {
   createdAt: string;
   completedAt: string | null;
   version: number;
-  propertyName?: string;
-  pointName?: string;
+  address?: string | null;
+  propertyName?: string | null;
+  pointName?: string | null;
   installerName?: string;
   deviceSerialNumber?: string;
 }

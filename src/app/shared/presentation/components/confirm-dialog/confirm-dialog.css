@@ -36,3 +36,41 @@
   gap: 8px;
   padding: 12px !important;
 }
+
+:host(.confirm-dialog--danger) {
+  display: block;
+  width: min(360px, calc(100vw - 32px));
+  max-width: 100%;
+}
+
+:host(.confirm-dialog--danger) .confirm-dialog__title {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-block: 20px 8px;
+  margin: 0;
+  text-align: center;
+}
+
+:host(.confirm-dialog--danger) .confirm-dialog__title::before {
+  display: none;
+}
+
+:host(.confirm-dialog--danger) .confirm-dialog__icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+  line-height: 40px;
+}
+
+:host(.confirm-dialog--danger) .confirm-dialog__content {
+  padding-block: 8px 0 !important;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+:host(.confirm-dialog--danger) .confirm-dialog__actions {
+  padding-block-start: 16px !important;
+  justify-content: center;
+  flex-wrap: wrap;
+}

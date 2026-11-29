@@ -30,7 +30,7 @@
   @if (mode() === 'alerts') {
     <section class="stack" [attr.aria-label]="'ui.alerts' | translate">
       @for (alert of alerts(); track alert.id) {
-        <article class="card">
+        <article class="card alert-card">
           <div class="alert-header">
             <div>
               <h2>{{ alert.ruleName }}</h2>
@@ -41,57 +41,79 @@
               </div>
             </div>
             <button class="btn btn-secondary" [disabled]="busy()" [attr.aria-expanded]="selected()?.id === alert.id" (click)="open(alert)">
-              <mat-icon>expand_more</mat-icon> {{ (selected()?.id === alert.id ? 'ui.hideDetails' : 'ui.viewDetails') | translate }}
+              <mat-icon>{{ selected()?.id === alert.id ? 'expand_less' : 'expand_more' }}</mat-icon> {{ (selected()?.id === alert.id ? 'ui.hideDetails' : 'ui.viewDetails') | translate }}
             </button>
           </div>
           @if (selected()?.id === alert.id) {
             <div class="alert-detail">
               <dl class="alert-facts">
+                @if (alert.propertyId) {
+                  <div><dt>{{ 'ui.propertyId' | translate }}</dt><dd class="identifier">{{ alert.propertyId }}</dd></div>
+                }
+                <div><dt>{{ 'ui.supplyPointId' | translate }}</dt><dd class="identifier">{{ alert.supplyPointId }}</dd></div>
+                @if (alert.measuredAt) {
+                  <div><dt>{{ 'valveReport.measuredAt' | translate }}</dt><dd><time [attr.datetime]="alert.measuredAt">{{ alert.measuredAt | date:'medium':undefined:lang() }}</time></dd></div>
+                }
                 <div><dt>{{ 'ui.metric' | translate }}</dt><dd>{{ (metricKeys[alert.metric] || alert.metric) | translate }}</dd></div>
                 <div><dt>{{ 'ui.reading' | translate }}</dt><dd>{{ alert.measuredValue | number: undefined : lang() }}</dd></div>
                 <div><dt>{{ 'ui.threshold' | translate }}</dt><dd>{{ alert.threshold | number: undefined : lang() }}</dd></div>
               </dl>
               @if (alert.leakDetected != null || alert.observedValveOpen != null || alert.autonomousActuationReported != null || alert.autonomousActuationResult != null) {
-                <h3>{{ 'valveReport.title' | translate }}</h3>
-                <dl class="alert-facts">
-                  <div><dt>{{ 'valveReport.measuredAt' | translate }}</dt><dd>{{ alert.measuredAt | date:'medium':undefined:lang() }}</dd></div>
-                  <div><dt>{{ 'valveReport.leak' | translate }}</dt><dd>{{ (alert.leakDetected == null ? 'valveReport.unreported' : alert.leakDetected ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
-                  <div><dt>{{ 'valveReport.position' | translate }}</dt><dd>{{ (alert.observedValveOpen == null ? 'valveReport.unreported' : alert.observedValveOpen ? 'valveReport.open' : 'valveReport.closed') | translate }}</dd></div>
-                  <div><dt>{{ 'valveReport.actuation' | translate }}</dt><dd>{{ (alert.autonomousActuationReported == null ? 'valveReport.unreported' : alert.autonomousActuationReported ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
-                  <div><dt>{{ 'valveReport.result' | translate }}</dt><dd>{{ ('valveReport.' + (alert.autonomousActuationResult ?? 'unreported')) | translate }}</dd></div>
-                </dl>
-                <p>{{ 'valveReport.guidance' | translate }}</p>
+                <section class="detail-section">
+                  <h3><mat-icon>sensors</mat-icon>{{ 'valveReport.title' | translate }}</h3>
+                  <dl class="alert-facts">
+                    <div><dt>{{ 'valveReport.leak' | translate }}</dt><dd>{{ (alert.leakDetected == null ? 'valveReport.unreported' : alert.leakDetected ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
+                    <div><dt>{{ 'valveReport.position' | translate }}</dt><dd>{{ (alert.observedValveOpen == null ? 'valveReport.unreported' : alert.observedValveOpen ? 'valveReport.open' : 'valveReport.closed') | translate }}</dd></div>
+                    <div><dt>{{ 'valveReport.actuation' | translate }}</dt><dd>{{ (alert.autonomousActuationReported == null ? 'valveReport.unreported' : alert.autonomousActuationReported ? 'valveReport.yes' : 'valveReport.no') | translate }}</dd></div>
+                    <div><dt>{{ 'valveReport.result' | translate }}</dt><dd>{{ ('valveReport.' + (alert.autonomousActuationResult ?? 'unreported')) | translate }}</dd></div>
+                  </dl>
+                  <p class="device-guidance"><mat-icon>info</mat-icon><span>{{ 'valveReport.guidance' | translate }}</span></p>
+                </section>
               }
               @if (alert.condition) {
-                <h3>{{ 'ui.alertCondition' | translate }}</h3>
-                <p>{{ alert.condition }}</p>
+                <section class="detail-section">
+                  <h3><mat-icon>warning_amber</mat-icon>{{ 'ui.alertCondition' | translate }}</h3>
+                  <p>{{ alert.condition }}</p>
+                </section>
               }
               @if (alert.instructions) {
-                <h3>{{ 'ui.alertInstructions' | translate }}</h3>
-                @if (instructionSteps(); as steps) {
-                  @if (steps.length > 1) {
-                    <ol>@for (step of steps; track $index) { <li>{{ step }}</li> }</ol>
-                  } @else {
-                    <p>{{ alert.instructions }}</p>
+                <section class="detail-section">
+                  <h3><mat-icon>assignment</mat-icon>{{ 'ui.alertInstructions' | translate }}</h3>
+                  @if (instructionSteps(); as steps) {
+                    @if (steps.length > 1) {
+                      <ol>@for (step of steps; track $index) { <li>{{ step }}</li> }</ol>
+                    } @else {
+                      <p>{{ alert.instructions }}</p>
+                    }
                   }
-                }
+                </section>
               }
-            <div class="actions">
-              @if (alert.status === 'OPEN') {
-                <button class="btn btn-secondary" [disabled]="busy()" (click)="transition(alert, 'acknowledge')">
-                  <mat-icon>done</mat-icon> {{ 'ui.acknowledge' | translate }}
-                </button>
+              @if (alert.status === 'OPEN' || alert.status === 'ACKNOWLEDGED') {
+                <div class="actions">
+                  @if (alert.status === 'OPEN') {
+                    <button class="btn btn-primary" [disabled]="busy()" (click)="transition(alert, 'acknowledge')">
+                      <mat-icon>done</mat-icon> {{ 'ui.acknowledge' | translate }}
+                    </button>
+                  } @else {
+                    <button class="btn btn-primary" [disabled]="busy()" (click)="transition(alert, 'resolve')">
+                      <mat-icon>task_alt</mat-icon> {{ 'ui.resolve' | translate }}
+                    </button>
+                  }
+                </div>
               }
-              @if (alert.status === 'ACKNOWLEDGED') {
-                <button class="btn btn-secondary" [disabled]="busy()" (click)="transition(alert, 'resolve')"><mat-icon>task_alt</mat-icon> {{ 'ui.resolve' | translate }}</button>
+              @if (deliveries().length) {
+                <section class="detail-section">
+                  <h3><mat-icon>mail_outline</mat-icon>{{ 'ui.relatedNotifications' | translate }}</h3>
+                  <ul class="delivery-list">
+                    @for (notice of deliveries(); track notice.id) {
+                      <li class="alert-delivery">
+                        <strong>{{ notice.subject }}</strong>
+                        <span>{{ ('deliveryChannel.' + notice.channel) | translate }} · {{ ('deliveryStatus.' + notice.status) | translate }}</span>
+                      </li>
+                    }
+                  </ul>
+                </section>
               }
-            </div>
-            @if (deliveries().length) {
-              <h3>{{ 'ui.relatedNotifications' | translate }}</h3>
-              @for (notice of deliveries(); track notice.id) {
-                <div class="alert-delivery"><strong>{{ notice.subject }}</strong><span>{{ ('deliveryChannel.' + notice.channel) | translate }} · {{ ('deliveryStatus.' + notice.status) | translate }}</span></div>
-              }
-            }
             </div>
           }
         </article>
@@ -104,7 +126,7 @@
   } @else {
     <section class="stack" [attr.aria-label]="'ui.notifications' | translate">
       @for (notice of notices(); track notice.id) {
-        <article class="card">
+        <article class="card alert-card">
           <div class="alert-header">
             <div>
               <h2>{{ notice.subject }}</h2>
@@ -122,7 +144,10 @@
           </div>
           @if (selectedNotice() === notice.id) {
             <div class="alert-detail">
-              <p class="notice-message">{{ notice.body }}</p>
+              <section class="detail-section notice-content">
+                <h3><mat-icon>mail_outline</mat-icon>{{ 'ui.notificationMessage' | translate }}</h3>
+                <p class="notice-message">{{ notice.body }}</p>
+              </section>
             </div>
           }
         </article>

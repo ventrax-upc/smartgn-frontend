@@ -1,7 +1,6 @@
-<div class="page">
-  <header class="card overview-header">
+<div class="page overview-page">
+  <header class="overview-header">
     <div class="header-copy">
-      <span class="eyebrow">{{ 'home.eyebrow' | translate }}</span>
       <h1 class="page-title">
         {{ greetingKey() | translate }}@if (profile()?.fullName; as name) {, {{ name }}}
       </h1>
@@ -16,7 +15,19 @@
         }
       </p>
     </div>
+    @if (ticketMeter()) {
+      <button class="btn btn-primary overview-ticket" type="button" (click)="openTicketDialog()">
+        <mat-icon>add</mat-icon> {{ 'dashboardDesign.openTicket' | translate }}
+      </button>
+    }
   </header>
+  @if (ticketOpened()) {
+    <p class="alert alert-success" role="status">{{ 'ui.ticketOpenedOurTeamWillReplyShortly' | translate }}</p>
+  }
+  @if (ticketDialog()) {
+    <app-open-ticket-dialog [initialMeterId]="ticketMeter()?.id ?? ''"
+      (created)="ticketCreated()" (cancelled)="ticketDialog.set(false)" />
+  }
 
   @if (isSuperAdmin()) {
     <div class="grid grid-4">
@@ -84,6 +95,10 @@
     </div>
   }
 
+  @if (!isSuperAdmin() && liveMeters().length) {
+    <app-live-consumption [meters]="liveMeters()" />
+  }
+
   <div class="panel-grid">
     @if (isPrincipal()) {
       <section class="card">
@@ -92,10 +107,19 @@
           <a class="btn btn-ghost btn-sm" routerLink="/account/subusers"><mat-icon>manage_accounts</mat-icon> {{ 'home.subusers.manage' | translate }}</a>
         </div>
         <p class="card-subtitle">{{ 'home.subusers.description' | translate }}</p>
-        <div class="mini-stat">
-          <span class="stat-value">{{ subusers() }}</span>
-          <span class="stat-label">{{ 'home.subusers.active' | translate }}</span>
-        </div>
+        @if (previewSubusers().length) {
+          <ul class="subuser-preview">
+            @for (user of previewSubusers(); track user.id) {
+              <li>
+                <span class="preview-avatar" aria-hidden="true">{{ user.initials }}</span>
+                <strong>{{ user.name }}</strong>
+                <span class="chip" [class.chip-green]="user.active">{{ ('entityStatus.' + user.status) | translate }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="stat-label">{{ subusers() }} {{ 'home.subusers.active' | translate }}</p>
+        }
       </section>
     }
 
@@ -117,30 +141,48 @@
       </section>
     }
 
-    <section class="card">
-      <div class="section-title">
-        <h2>{{ 'home.ticketStatus.title' | translate }}</h2>
-        <a class="btn btn-ghost btn-sm" routerLink="/support/tickets"><mat-icon>arrow_forward</mat-icon> {{ 'home.latest.viewAll' | translate }}</a>
-      </div>
-      <div class="donut-wrap">
-        <div class="donut">
-          <div class="donut-ring" [style.background]="donutBackground()"></div>
-          <div class="donut-hole">
-            <span class="donut-total">{{ ticketTotal() }}</span>
-            <span class="donut-caption">{{ 'home.ticketStatus.tickets' | translate }}</span>
-          </div>
+    @if (isSuperAdmin()) {
+      <section class="card">
+        <div class="section-title">
+          <h2>{{ 'home.installationActivity' | translate }}</h2>
+          <a class="btn btn-ghost btn-sm" routerLink="/installation/installations">
+            <mat-icon>home_repair_service</mat-icon> {{ 'home.viewInstallations' | translate }}
+          </a>
         </div>
-        <ul class="status-list">
-          @for (slice of statusSlices(); track slice.status) {
-            <li>
-              <span class="legend-dot" [style.background]="slice.color"></span>
-              <span class="status-name">{{ slice.labelKey | translate }}</span>
-              <span class="status-count">{{ slice.count }}</span>
-            </li>
-          }
-        </ul>
-      </div>
-    </section>
+        @if (installationsLoading()) {
+          <p class="card-subtitle">{{ 'ui.loading' | translate }}</p>
+        } @else if (installationsError()) {
+          <p class="card-subtitle">{{ 'home.summaryUnavailable' | translate }}</p>
+        } @else {
+          <dl class="summary-metrics">
+            <div><dt>{{ 'ui.inProgress' | translate }}</dt><dd>{{ installationsInProgress() }}</dd></div>
+            <div><dt>{{ 'ui.completed' | translate }}</dt><dd>{{ installationsCompleted() }}</dd></div>
+          </dl>
+        }
+      </section>
+    } @else {
+      <section class="card">
+        <div class="section-title">
+          <h2>{{ 'home.monthToDate' | translate }}</h2>
+          <a class="btn btn-ghost btn-sm" routerLink="/monitoring" [queryParams]="{ view: 'history' }">
+            <mat-icon>history</mat-icon> {{ 'home.viewConsumptionHistory' | translate }}
+          </a>
+        </div>
+        @let summary = monthlyConsumption();
+        @if (metersLoading() || summary.state === 'loading') {
+          <p class="card-subtitle">{{ 'ui.loading' | translate }}</p>
+        } @else if (metersError() || summary.state === 'error') {
+          <p class="card-subtitle">{{ 'home.summaryUnavailable' | translate }}</p>
+        } @else if (summary.state === 'ready' && summary.hasReadings) {
+          <dl class="summary-metrics">
+            <div><dt>{{ 'home.gasUsed' | translate }}</dt><dd>{{ summary.volume | number: undefined : lang() }} m³</dd></div>
+            <div><dt>{{ 'ui.estimatedCost' | translate }}</dt><dd>{{ summary.cost | currency: summary.currency : 'symbol' : undefined : lang() }}</dd></div>
+          </dl>
+        } @else {
+          <p class="card-subtitle">{{ (summary.state === 'empty' ? 'ui.noMetersAreAuthorizedForThisQuery' : 'home.notEnoughReadings') | translate }}</p>
+        }
+      </section>
+    }
   </div>
 
   <section class="card">
@@ -153,25 +195,25 @@
       <app-empty-state icon="support_agent" titleKey="home.latest.emptyTitle" descriptionKey="home.latest.emptyText" />
     } @else {
       <div class="table-wrap">
-        <table class="table">
-          <thead>
-            <tr>
-              <th scope="col">{{ 'home.latest.subject' | translate }}</th>
-              <th scope="col">{{ 'home.latest.supplyPoint' | translate }}</th>
-              <th scope="col">{{ 'home.latest.status' | translate }}</th>
-              <th scope="col">{{ 'home.latest.created' | translate }}</th>
+        <table class="table recent-ticket-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">{{ 'home.latest.subject' | translate }}</th>
+              <th role="columnheader" scope="col">{{ 'home.latest.supplyPoint' | translate }}</th>
+              <th role="columnheader" scope="col">{{ 'home.latest.status' | translate }}</th>
+              <th role="columnheader" scope="col">{{ (isSuperAdmin() ? 'ui.lastUpdated' : 'home.latest.created') | translate }}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             @for (ticket of recentTickets(); track ticket.id) {
-              <tr>
-                <td>
+              <tr role="row">
+                <td role="cell">
                   <a class="ticket-link" [routerLink]="['/support/tickets', ticket.id]">
                     {{ ticket.subject }}
                   </a>
                 </td>
-                <td class="cell-muted">{{ meterLabel(ticket) }}</td>
-                <td>
+                <td role="cell" class="cell-muted">{{ meterLabel(ticket) }}</td>
+                <td role="cell">
                   <span
                     class="chip"
                     [class.chip-green]="ticket.status === 'RESOLVED' || ticket.status === 'CLOSED'"
@@ -181,7 +223,7 @@
                     {{ ticketStatusKey(ticket.status) | translate }}
                   </span>
                 </td>
-                <td class="cell-muted">{{ ticket.createdAt | date: 'dd MMM yyyy' : undefined : lang() }}</td>
+                <td role="cell" class="cell-muted">{{ (isSuperAdmin() ? ticket.updatedAt : ticket.createdAt) | date: (isSuperAdmin() ? 'dd MMM yyyy, HH:mm' : 'dd MMM yyyy') : undefined : lang() }}</td>
               </tr>
             }
           </tbody>

@@ -1,7 +1,74 @@
 @import '../../../../../shared/presentation/styles/page.css';
 
-.profile-legal {
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.profile-settings {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile-settings .card-title {
+  margin-bottom: 0.875rem;
+}
+
+.preference-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.preference-group + .preference-group {
   margin-top: 1rem;
+}
+
+.preference-group legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  color: var(--smartgn-muted);
+  font-weight: 600;
+}
+
+.preference-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.preference-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--smartgn-border);
+  border-radius: var(--smartgn-control-radius);
+  cursor: pointer;
+}
+
+.preference-options label:has(input:checked) {
+  border-color: var(--smartgn-primary);
+  background: var(--smartgn-primary-soft);
+}
+
+.preference-options input[type='radio'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--smartgn-primary);
+}
+
+@media (max-width: 1050px) {
+  .profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .profile-legal .header-actions {

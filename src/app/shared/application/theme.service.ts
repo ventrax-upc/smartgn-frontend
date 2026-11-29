@@ -5,8 +5,8 @@ export type ThemeMode = 'dark' | 'light';
 
 const STORAGE_KEY = 'smartgn-theme';
 const THEME_COLORS: Record<ThemeMode, string> = {
-  dark: '#080d0a',
-  light: '#e2dfdd',
+  dark: '#0f1813',
+  light: '#edf4ee',
 };
 
 /*

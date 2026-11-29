@@ -1,6 +1,8 @@
+import { OpenTicketDialog } from '../../../../support/presentation/views/tickets/open-ticket-dialog';
 import { EmptyState } from '../../../../../shared/presentation/components/view-state';
-import { Component, OnInit, computed, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { LiveConsumption } from './live-consumption';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,28 +19,18 @@ import { VisitsStore } from '../../../../support/application/visits.store';
 import { TechniciansStore } from '../../../../support/application/technicians.store';
 import { Ticket, TicketStatus } from '../../../../support/domain/model/ticket.entity';
 
-interface StatusSlice {
-  status: TicketStatus;
-  labelKey: string;
-  count: number;
-  color: string;
-}
-
-const STATUS_COLORS: Record<TicketStatus, string> = {
-  OPEN: '#c2410c',
-  WRITTEN_SUPPORT: '#9273b6',
-  VISIT_REQUESTED: '#3b6fb6',
-  RESOLVED: '#2f855a',
-  CLOSED: '#64748b',
-};
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { AnalyticsApi } from '../../../../analytics/infrastructure/analytics-api';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [EmptyState, DatePipe, RouterLink, MatIcon, TranslatePipe],
+  imports: [OpenTicketDialog, LiveConsumption, EmptyState, CurrencyPipe, DatePipe, DecimalPipe, RouterLink, MatIcon, TranslatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
+  private readonly analyticsApi = inject(AnalyticsApi);
   private readonly authStore = inject(AuthStore);
   private readonly subusersStore = inject(SubusersStore);
   private readonly propertiesStore = inject(PropertiesStore);
@@ -56,7 +48,30 @@ export class DashboardPage implements OnInit {
   protected readonly isPrincipal = this.authStore.isPrincipalUser;
 
   protected readonly properties = this.propertiesStore.count;
+  protected readonly liveMeters = computed(() => this.metersStore.loading() || this.metersStore.error()
+    ? [] : this.metersStore.items().filter((meter) => meter.active && meter.has('VIEW_CONSUMPTION')));
   protected readonly supplyPoints = this.metersStore.count;
+  protected readonly ticketDialog = signal(false);
+  protected readonly ticketOpened = signal(false);
+
+  protected openTicketDialog(): void {
+    this.ticketOpened.set(false);
+    this.ticketDialog.set(true);
+  }
+
+  protected ticketCreated(): void {
+    this.ticketDialog.set(false);
+    this.ticketOpened.set(true);
+  }
+
+  protected readonly ticketMeter = computed(() => this.isSuperAdmin() || this.metersStore.loading() || this.metersStore.error() ? undefined : this.metersStore.items().find((meter) => meter.active && meter.has('USE_TICKETS')));
+  protected readonly previewSubusers = computed(() => this.subusersStore.items().slice(0, 3).map((user) => ({
+    id: user.id,
+    name: user.fullName,
+    initials: [user.firstName, user.lastName].map((name) => name.trim().charAt(0)).join('').toUpperCase() || user.email[0].toUpperCase(),
+    status: user.status,
+    active: user.isActive,
+  })));
   protected readonly subusers = this.subusersStore.activeCount;
   protected readonly devices = this.devicesStore.count;
   protected readonly activeDevices = this.devicesStore.activeCount;
@@ -84,41 +99,37 @@ export class DashboardPage implements OnInit {
     return label.charAt(0).toUpperCase() + label.slice(1);
   });
 
-  protected readonly statusSlices = computed<StatusSlice[]>(() => {
-    const counts: Record<TicketStatus, number> = {
-      OPEN: 0,
-      WRITTEN_SUPPORT: 0,
-      VISIT_REQUESTED: 0,
-      RESOLVED: 0,
-      CLOSED: 0,
-    };
-    for (const ticket of this.ticketsStore.items()) counts[ticket.status] += 1;
-    return (Object.keys(counts) as TicketStatus[]).map((status) => ({
-      status,
-      labelKey: this.ticketStatusKey(status),
-      count: counts[status],
-      color: STATUS_COLORS[status],
-    }));
-  });
+  protected readonly installationsInProgress = this.installationsStore.inProgressCount;
+  protected readonly installationsCompleted = this.installationsStore.completedCount;
+  protected readonly installationsLoading = this.installationsStore.loading;
+  protected readonly installationsError = this.installationsStore.error;
 
-  protected readonly ticketTotal = computed(() =>
-    this.statusSlices().reduce((sum, slice) => sum + slice.count, 0),
-  );
+  protected readonly monthlyConsumption = toSignal(toObservable(this.liveMeters).pipe(
+    switchMap((meters) => {
+      if (!meters.length || this.isSuperAdmin()) return of({ state: 'empty' } as const);
+      const now = new Date();
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+      const requests = [];
+      for (let offset = 0; offset < meters.length; offset += 100) {
+        const ids = meters.slice(offset, offset + 100).map((meter) => meter.id);
+        requests.push(this.analyticsApi.consumption(ids, start.toISOString(), now.toISOString()));
+      }
 
-  protected readonly donutBackground = computed(() => {
-    const total = this.ticketTotal();
-    if (total === 0) return 'conic-gradient(var(--smartgn-border-strong) 0 100%)';
-    let acc = 0;
-    const stops = this.statusSlices()
-      .filter((slice) => slice.count > 0)
-      .map((slice) => {
-        const from = (acc / total) * 100;
-        acc += slice.count;
-        const to = (acc / total) * 100;
-        return `${slice.color} ${from}% ${to}%`;
-      });
-    return `conic-gradient(${stops.join(', ')})`;
-  });
+      return forkJoin(requests).pipe(
+        map((batches) => ({
+          state: 'ready' as const,
+          currency: batches[0].currency,
+          volume: batches.reduce((sum, batch) => sum + batch.totalVolumeM3, 0),
+          cost: batches.reduce((sum, batch) => sum + batch.totalEstimatedCost, 0),
+          hasReadings: batches.some((batch) => batch.meters.some((meter) => meter.readingsCount >= 2)),
+        })),
+        startWith({ state: 'loading' } as const),
+        catchError(() => of({ state: 'error' } as const)),
+      );
+    }),
+  ), { initialValue: { state: 'loading' } as const });
+  protected readonly metersLoading = this.metersStore.loading;
+  protected readonly metersError = this.metersStore.error;
 
   protected ticketStatusKey(status: TicketStatus): string {
     return `home.status.${status}`;

@@ -1,3 +1,6 @@
+import { Subscription } from 'rxjs';
+import { SupportApi } from '../../../infrastructure/support-api';
+import { TicketPhoto } from '../../../domain/model/ticket-photo.entity';
 import { FormDialog } from '../../../../../shared/presentation/components/form-dialog';
 import { SmartgnSelect } from '../../../../../shared/presentation/components/smartgn-select';
 import { LoadingState } from '../../../../../shared/presentation/components/view-state';
@@ -39,6 +42,11 @@ export class TicketDetailPage implements OnInit {
   protected readonly error = this.store.error;
   protected readonly replies = this.store.replies;
   protected readonly photos = this.store.photos;
+  protected readonly previewPhoto = signal<{ photo: TicketPhoto; number: number } | null>(null);
+  protected readonly previewUrl = signal<string | null>(null);
+  protected readonly previewError = signal(false);
+  private readonly supportApi = inject(SupportApi);
+  private photoRequest?: Subscription;
   protected readonly rating = this.store.rating;
   protected readonly isSuperAdmin = this.authStore.isSuperAdmin;
   protected readonly isPrincipal = this.authStore.isPrincipalUser;
@@ -95,7 +103,9 @@ export class TicketDetailPage implements OnInit {
   protected readonly assignedNames = signal<Record<string, string>>({});
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.closePhoto());
     this.route.paramMap.subscribe((params) => {
+      this.closePhoto();
       const id = params.get('id');
       if (!id) return;
       this.visitAccess.set('pending');
@@ -140,6 +150,30 @@ export class TicketDetailPage implements OnInit {
         this.success.set('ui.replySent');
       },
     });
+  }
+
+  protected openPhoto(photo: TicketPhoto, number: number): void {
+    this.closePhoto();
+    this.previewPhoto.set({ photo, number });
+    this.photoRequest = this.supportApi.downloadPhoto(photo.ticketId, photo.id).subscribe({
+      next: (blob) => {
+        if (!['image/png', 'image/jpeg'].includes(blob.type)) {
+          this.previewError.set(true);
+          return;
+        }
+        this.previewUrl.set(URL.createObjectURL(blob));
+      },
+      error: () => this.previewError.set(true),
+    });
+  }
+
+  protected closePhoto(): void {
+    this.photoRequest?.unsubscribe();
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.previewUrl.set(null);
+    this.previewError.set(false);
+    this.previewPhoto.set(null);
   }
 
   protected addPhoto(input: HTMLInputElement): void {

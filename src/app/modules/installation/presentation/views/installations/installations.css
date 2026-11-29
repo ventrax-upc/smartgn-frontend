@@ -12,7 +12,6 @@
   color: var(--smartgn-muted);
 }
 
-.filter-row .smartgn-select,
 .assign-row .smartgn-select {
   max-width: 210px;
 }

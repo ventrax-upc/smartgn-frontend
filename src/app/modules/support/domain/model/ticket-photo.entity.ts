@@ -1,26 +1,22 @@
 import { BaseEntity } from '../../../../shared/domain/model/base-entity';
 
-/*
-  Mirrors TicketPhoto. The backend stores an object reference (for example a
-  storage key or URL), not the binary file itself.
-*/
 export class TicketPhoto implements BaseEntity {
   private readonly _id: string;
   private readonly _ticketId: string;
-  private readonly _objectReference: string;
+  private readonly _originalFilename: string | null;
   private readonly _uploadedByAccountId: string;
   private readonly _uploadedAt: string;
 
   constructor(props: {
     id: string;
     ticketId: string;
-    objectReference: string;
+    originalFilename: string | null;
     uploadedByAccountId: string;
     uploadedAt: string;
   }) {
     this._id = props.id;
     this._ticketId = props.ticketId;
-    this._objectReference = props.objectReference;
+    this._originalFilename = props.originalFilename;
     this._uploadedByAccountId = props.uploadedByAccountId;
     this._uploadedAt = props.uploadedAt;
   }
@@ -33,8 +29,8 @@ export class TicketPhoto implements BaseEntity {
     return this._ticketId;
   }
 
-  get objectReference(): string {
-    return this._objectReference;
+  get originalFilename(): string | null {
+    return this._originalFilename;
   }
 
   get uploadedByAccountId(): string {
@@ -43,9 +39,5 @@ export class TicketPhoto implements BaseEntity {
 
   get uploadedAt(): string {
     return this._uploadedAt;
-  }
-
-  get isUrl(): boolean {
-    return /^https?:\/\//i.test(this._objectReference);
   }
 }

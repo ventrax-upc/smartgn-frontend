@@ -182,7 +182,7 @@
   align-items: center;
   gap: 10px;
   border: 1px solid var(--smartgn-border);
-  border-radius: 10px;
+  border-radius: var(--smartgn-control-radius);
   padding: 10px 12px;
   background-color: var(--smartgn-input);
   margin-bottom: 4px;
@@ -248,7 +248,7 @@
   margin-top: 22px;
   padding: 14px;
   border: 1px dashed var(--smartgn-border-strong);
-  border-radius: 10px;
+  border-radius: var(--smartgn-inner-card-radius);
   background: var(--smartgn-surface-raised);
 }
 

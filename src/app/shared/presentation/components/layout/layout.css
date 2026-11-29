@@ -15,6 +15,22 @@
   min-height: 100vh makes the layout take at least the full height
   of the browser window.
 */
+.skip-content {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 1000;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--smartgn-primary);
+  border-radius: var(--smartgn-control-radius);
+  background: var(--smartgn-surface-raised);
+  color: var(--smartgn-ink-strong);
+}
+
+.skip-content:not(:focus) {
+  clip-path: inset(50%);
+}
+
 :host {
   display: flex;
   flex-direction: column;
@@ -62,6 +78,24 @@
   }
 
   .layout-content {
-    padding: 16px;
+    padding: 16px 16px calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.mobile-nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .layout-body {
+    position: relative;
+  }
+
+  .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgb(0 0 0 / 0.55);
   }
 }

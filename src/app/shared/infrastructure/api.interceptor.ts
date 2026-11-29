@@ -36,7 +36,10 @@ function userFacingError(error: unknown, path: string) {
       ? 'apiErrors.activationFailed'
       : clientError && path === '/auth/reset-password'
         ? 'ui.theResetTokenIsInvalidOrHas'
-        : (STATUS_MESSAGES[status] ?? 'apiErrors.unexpected');
+        : (status === 409 && /^\/devices\/[^/]+\/associations$/.test(path) &&
+            error.error?.code === 'BUFFER_NOT_DRAINED'
+          ? 'apiErrors.deviceBufferNotDrained'
+          : STATUS_MESSAGES[status] ?? 'apiErrors.unexpected');
 
   return throwError(() => new UserFacingHttpError(status, message));
 }

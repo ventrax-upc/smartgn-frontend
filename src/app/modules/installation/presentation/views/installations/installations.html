@@ -44,9 +44,9 @@
       <h2>{{ 'ui.installationQueue' | translate }}</h2>
       <div class="filter-row">
         <label id="status-filter-label">{{ 'ui.status' | translate }}</label>
-        <mat-select smartgnSelect id="status-filter" aria-labelledby="status-filter-label" [value]="statusFilter()" (selectionChange)="filterStatus($event.value)">
+        <mat-select smartgnSelect class="smartgn-status-select" id="status-filter" aria-labelledby="status-filter-label" [value]="statusFilter()" (selectionChange)="filterStatus($event.value)">
           @for (status of statuses; track status) {
-            <mat-option [value]="status">{{ status === 'ALL' ? ('ui.allStatuses' | translate) : status }}</mat-option>
+            <mat-option [value]="status">{{ status === 'ALL' ? ('ui.allStatuses' | translate) : (('entityStatus.' + status) | translate) }}</mat-option>
           }
         </mat-select>
       </div>
@@ -61,10 +61,9 @@
         <table class="table">
           <thead>
             <tr>
-              <th scope="col">{{ 'ui.target' | translate }}</th>
+              <th scope="col">{{ 'ui.location' | translate }}</th>
               <th scope="col">{{ 'ui.installer' | translate }}</th>
               <th scope="col">{{ 'ui.status' | translate }}</th>
-              <th scope="col">{{ 'ui.device' | translate }}</th>
               <th scope="col">{{ 'ui.created' | translate }}</th>
               <th scope="col">{{ 'ui.actions' | translate }}</th>
             </tr>
@@ -73,9 +72,10 @@
             @for (installation of items(); track installation.id) {
               <tr>
                 <td>
-                  <span class="cell-title">{{ installation.propertyName }}</span>
-                  <div class="cell-muted">{{ installation.pointName }}</div>
-                  <div class="cell-muted mono">{{ installation.id }}</div>
+                  <span class="cell-title">{{ installation.propertyName || installation.pointName || installation.address || ('ui.locationUnavailable' | translate) }}</span>
+                  @if (installation.propertyName && installation.pointName) {
+                    <div class="cell-muted">{{ installation.pointName }}</div>
+                  }
                 </td>
                 <td>
                   @if (installation.installerId) {
@@ -118,31 +118,14 @@
                     {{ ('entityStatus.' + installation.status) | translate }}
                   </span>
                 </td>
-                <td class="cell-muted mono">{{ installation.deviceSerialNumber || '—' }}</td>
                 <td class="cell-muted">{{ installation.createdAt | date: 'dd MMM yyyy' : undefined : lang() }}</td>
                 <td>
                   <div class="row-actions">
                     @if (installation.status === 'IN_PROGRESS' || installation.status === 'COMPLETED') {
                       <button class="btn btn-secondary btn-sm" type="button" [disabled]="saving()"
-                              (click)="reviewing.set(reviewing() === installation.id ? null : installation.id)">
-                        {{ 'installationReview.action' | translate }}
+                              (click)="openCorrectiveReview(installation)">
+                        <mat-icon>engineering</mat-icon> {{ 'installationReview.action' | translate }}
                       </button>
-                    }
-                    @if (reviewing() === installation.id) {
-                      <form (submit)="$event.preventDefault(); correctiveReview(installation, reviewInstaller.value, reviewReason.value)">
-                        <label [for]="'review-installer-' + installation.id">{{ 'ui.selectInstaller' | translate }}</label>
-                        <select #reviewInstaller [id]="'review-installer-' + installation.id" required>
-                          <option value="">{{ 'ui.selectInstaller' | translate }}</option>
-                          @for (candidate of reviewInstallers(installation); track candidate.id) {
-                            <option [value]="candidate.id">{{ candidate.fullName }} · {{ candidate.accreditationCode }}</option>
-                          }
-                        </select>
-                        <label [for]="'review-reason-' + installation.id">{{ 'installationReview.reason' | translate }}</label>
-                        <textarea #reviewReason [id]="'review-reason-' + installation.id" maxlength="500" required></textarea>
-                        <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">
-                          {{ 'installationReview.action' | translate }}
-                        </button>
-                      </form>
                     }
                     @if (installation.canStart) {
                       <button class="btn btn-primary btn-sm" type="button" (click)="start(installation)">
@@ -160,9 +143,6 @@
                         <mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}
                       </button>
                     }
-                    @if (!installation.isOpen) {
-                      <span class="cell-muted">{{ 'ui.closed' | translate }}</span>
-                    }
                   </div>
                 </td>
               </tr>
@@ -172,4 +152,38 @@
       </div>
     }
   </section>
+
+  @if (reviewing(); as installation) {
+    <ng-template appFormDialog (dismissed)="reviewing.set(null)">
+      <section class="secondary-form-dialog">
+        <h2 id="secondary-form-title">{{ 'installationReview.action' | translate }}</h2>
+        @if (reviewSubmitted() && error(); as message) {
+          <p class="alert alert-error" role="alert">{{ message | translate }}</p>
+        }
+        <form (submit)="$event.preventDefault(); correctiveReview(installation, reviewInstaller.value, reviewReason.value)">
+          <div class="field">
+            <label id="review-installer-label">{{ 'ui.selectInstaller' | translate }}</label>
+            <mat-select smartgnSelect #reviewInstaller required aria-labelledby="review-installer-label"
+              [placeholder]="'ui.selectInstaller' | translate">
+              @for (candidate of reviewInstallers(installation); track candidate.id) {
+                <mat-option [value]="candidate.id">{{ candidate.fullName }} · {{ candidate.accreditationCode }}</mat-option>
+              }
+            </mat-select>
+          </div>
+          <div class="field">
+            <label for="review-reason">{{ 'installationReview.reason' | translate }}</label>
+            <textarea #reviewReason id="review-reason" maxlength="500" required></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="button" (click)="reviewing.set(null)">
+              <mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}
+            </button>
+            <button class="btn btn-primary" type="submit" [disabled]="saving() || !reviewInstaller.value">
+              <mat-icon>event_available</mat-icon> {{ 'installationReview.action' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </ng-template>
+  }
 </div>

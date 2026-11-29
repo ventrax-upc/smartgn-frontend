@@ -32,12 +32,23 @@ export class DevicesPage implements OnInit {
   protected readonly saving = this.store.saving;
   protected readonly error = this.store.error;
   protected readonly showForm = signal(false);
+  protected readonly reassociating = signal<Device | null>(null);
   protected readonly receipt = this.store.receipt;
 
   protected readonly installations = computed(() =>
     this.installationsStore
       .items()
-      .filter((installation) => installation.installerId && installation.status !== 'CANCELLED'),
+      .filter((installation) => {
+        if (!installation.installerId || installation.status !== 'IN_PROGRESS') return false;
+        const device = this.reassociating();
+        if (device) {
+          return installation.id === device.installationId
+            ? installation.deviceId === device.id
+            : !installation.deviceId;
+        }
+        const previous = this.items().find((item) => item.id === installation.deviceId);
+        return !installation.deviceId || previous?.status === 'REVOKED';
+      }),
   );
 
   protected readonly form = new FormGroup({
@@ -66,12 +77,16 @@ export class DevicesPage implements OnInit {
     }
   }
 
-  protected startCreate(): void {
+  protected startCreate(device: Device | null = null): void {
+    this.store.clearError();
+    this.reassociating.set(device);
     this.showForm.set(true);
   }
 
   protected cancelForm(): void {
     this.showForm.set(false);
+    this.reassociating.set(null);
+    this.store.clearError();
     this.form.reset({
       installationId: '',
       serialNumber: '',
@@ -81,6 +96,12 @@ export class DevicesPage implements OnInit {
   }
 
   protected submit(): void {
+    const device = this.reassociating();
+    if (device) {
+      const installation = this.installations().find((item) => item.id === this.form.controls.installationId.value);
+      if (installation) this.store.reassociate(device, installation.id, () => this.cancelForm());
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
