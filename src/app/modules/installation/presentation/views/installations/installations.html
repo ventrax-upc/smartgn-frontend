@@ -127,6 +127,12 @@
                         <mat-icon>engineering</mat-icon> {{ 'installationReview.action' | translate }}
                       </button>
                     }
+                    @if (installation.status === 'PENDING' && installation.accountId && !installation.canAssign && !installation.installerId) {
+                      <button class="btn btn-secondary btn-sm" type="button" [disabled]="saving()"
+                              (click)="openTarget(installation)">
+                        <mat-icon>link</mat-icon> {{ 'installationTarget.action' | translate }}
+                      </button>
+                    }
                     @if (installation.canStart) {
                       <button class="btn btn-primary btn-sm" type="button" (click)="start(installation)">
                         <mat-icon>play_arrow</mat-icon>
@@ -153,6 +159,45 @@
     }
   </section>
 
+  @if (linking(); as request) {
+    <ng-template appFormDialog (dismissed)="linking.set(null)">
+      <section class="secondary-form-dialog">
+        <h2 id="secondary-form-title">{{ 'installationTarget.action' | translate }}</h2>
+        @if (targetError(); as message) {
+          <p class="alert alert-error" role="alert">{{ message | translate }}</p>
+        } @else if (targetSubmitted() && error(); as message) {
+          <p class="alert alert-error" role="alert">{{ message | translate }}</p>
+        }
+        <form (submit)="$event.preventDefault(); linkTarget(request.installation)">
+          <div class="field">
+            <label for="installation-target">{{ 'installationTarget.label' | translate }}</label>
+            <select id="installation-target" #target required
+                    [disabled]="targetLoading() || !targetOptions().length || saving()"
+                    (change)="targetSelection.set(target.value)">
+              <option value="" disabled selected>{{ 'installationTarget.select' | translate }}</option>
+              @for (option of targetOptions(); track option.supplyPointId) {
+                <option [value]="option.supplyPointId">{{ option.propertyName }} · {{ option.propertyAddress }} · {{ option.locationName }} · {{ option.serialNumber }}</option>
+              }
+            </select>
+            @if (targetLoading()) {
+              <p class="cell-muted" role="status">{{ 'ui.loadingSupplyPoints' | translate }}</p>
+            } @else if (!targetOptions().length && !targetError()) {
+              <p class="cell-muted" role="status">{{ 'installationTarget.empty' | translate }}</p>
+            }
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="button" [disabled]="saving()" (click)="linking.set(null)">
+              <mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}
+            </button>
+            <button class="btn btn-primary" type="submit" [disabled]="saving() || !targetSelection()">
+              <mat-icon>link</mat-icon> {{ 'installationTarget.action' | translate }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </ng-template>
+  }
+
   @if (reviewing(); as installation) {
     <ng-template appFormDialog (dismissed)="reviewing.set(null)">
       <section class="secondary-form-dialog">
@@ -162,13 +207,25 @@
         }
         <form (submit)="$event.preventDefault(); correctiveReview(installation, reviewInstaller.value, reviewReason.value)">
           <div class="field">
-            <label id="review-installer-label">{{ 'ui.selectInstaller' | translate }}</label>
-            <mat-select smartgnSelect #reviewInstaller required aria-labelledby="review-installer-label"
-              [placeholder]="'ui.selectInstaller' | translate">
-              @for (candidate of reviewInstallers(installation); track candidate.id) {
-                <mat-option [value]="candidate.id">{{ candidate.fullName }} · {{ candidate.accreditationCode }}</mat-option>
+            @let candidates = reviewInstallers(installation);
+            <label for="review-installer">{{ 'ui.selectInstaller' | translate }}</label>
+            <select #reviewInstaller id="review-installer" required (change)="reviewInstallerId.set(reviewInstaller.value)"
+              [disabled]="installersLoading() || !!installersError() || !candidates.length"
+              aria-describedby="review-installer-status">
+              <option value="" disabled selected>{{ 'ui.selectInstaller' | translate }}</option>
+              @for (candidate of candidates; track candidate.id) {
+                <option [value]="candidate.id">{{ candidate.fullName }} · {{ candidate.accreditationCode }}</option>
               }
-            </mat-select>
+            </select>
+            <div id="review-installer-status" role="status">
+              @if (installersLoading()) {
+                <span class="cell-muted">{{ 'ui.loadingInstallers' | translate }}</span>
+              } @else if (installersError(); as message) {
+                <span class="field-error">{{ message | translate }}</span>
+              } @else if (!candidates.length) {
+                <span class="cell-muted">{{ 'installationReview.noEligibleInstaller' | translate }}</span>
+              }
+            </div>
           </div>
           <div class="field">
             <label for="review-reason">{{ 'installationReview.reason' | translate }}</label>
@@ -178,7 +235,7 @@
             <button class="btn btn-secondary" type="button" (click)="reviewing.set(null)">
               <mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}
             </button>
-            <button class="btn btn-primary" type="submit" [disabled]="saving() || !reviewInstaller.value">
+            <button class="btn btn-primary" type="submit" [disabled]="saving() || reviewInstaller.disabled || !reviewInstallerId()">
               <mat-icon>event_available</mat-icon> {{ 'installationReview.action' | translate }}
             </button>
           </div>

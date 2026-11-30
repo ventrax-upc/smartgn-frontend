@@ -52,6 +52,7 @@ export class TicketDetailPage implements OnInit {
   protected readonly isPrincipal = this.authStore.isPrincipalUser;
   protected readonly currentUser = this.authStore.currentUser;
   protected readonly technicians = this.techniciansStore.items;
+  protected readonly availableTechnicians = this.techniciansStore.availableItems;
   protected readonly success = signal<string | null>(null);
 
   protected readonly visitAccess = signal<'pending' | 'allowed' | 'denied' | 'unavailable'>('pending');

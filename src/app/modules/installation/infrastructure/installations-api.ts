@@ -8,6 +8,15 @@ import {
   InstallationResource,
 } from './installation-response';
 
+export interface InstallationTargetOption {
+  propertyId: string;
+  propertyName: string;
+  propertyAddress: string;
+  supplyPointId: string;
+  locationName: string;
+  serialNumber: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class InstallationsApi {
   private readonly http = inject(HttpClient);
@@ -19,6 +28,22 @@ export class InstallationsApi {
     return this.http.get<InstallationResource[]>(`${this.url}${query}`).pipe(
       map((resources) => this.assembler.toEntitiesFromResponse(resources)),
       catchError((err) => throwError(() => this.toError(err, 'Could not load installations.'))),
+    );
+  }
+
+  getTargetOptions(id: string): Observable<InstallationTargetOption[]> {
+    return this.http.get<InstallationTargetOption[]>(`${this.url}/${id}/target`).pipe(
+      catchError((err) => throwError(() => this.toError(err, 'Could not load supply points.'))),
+    );
+  }
+
+  linkTarget(installation: Installation, option: InstallationTargetOption): Observable<Installation> {
+    const { propertyId, supplyPointId } = option;
+    return this.http.put<InstallationResource>(`${this.url}/${installation.id}/target`, {
+      propertyId, supplyPointId, version: installation.version,
+    }).pipe(
+      map((resource) => this.assembler.toEntityFromResource(resource)),
+      catchError((err) => throwError(() => this.toError(err, 'Could not link the supply point.'))),
     );
   }
 

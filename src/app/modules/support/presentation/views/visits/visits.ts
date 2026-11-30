@@ -38,6 +38,7 @@ export class VisitsPage implements OnInit {
   protected readonly isDelegated = this.authStore.isDelegated;
   protected readonly isSuperAdmin = this.authStore.isSuperAdmin;
   protected readonly technicians = this.techniciansStore.items;
+  protected readonly availableTechnicians = this.techniciansStore.availableItems;
 
   protected readonly showForm = signal(false);
   protected readonly success = signal<string | null>(null);

@@ -25,6 +25,7 @@ export interface ArticleInputResource {
 }
 
 export interface TechnicianResource {
+  specialty?: string;
   technicianId: string;
   fullName: string;
   accreditationCode: string;
@@ -35,6 +36,7 @@ export interface TechnicianResource {
 }
 
 export interface TechnicianInputResource {
+  specialty?: string;
   fullName: string;
   accreditationCode: string;
   email: string;

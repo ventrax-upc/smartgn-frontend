@@ -77,48 +77,44 @@
       <ng-template appFormDialog (dismissed)="cancelForm()">
         <section class="secondary-form-dialog">
           <h2 id="secondary-form-title">{{ 'ui.addACard' | translate }}</h2>
-          <p class="card-subtitle">
-            {{ 'ui.thisEnvironmentUsesALocalTestGateway' | translate }}
-          </p>
+          @if (!localFixture) {
+            <app-niubiz-card mode="register" (completed)="sandboxCardSaved()" (cancelled)="cancelForm()" />
+          } @else {
+            <p class="card-subtitle">
+              {{ 'ui.thisEnvironmentUsesALocalTestGateway' | translate }}
+            </p>
 
-          <div class="alert alert-info">
-            {{ 'ui.testModeUseAnyFourDigitsThe' | translate }}
-          </div>
+            <div class="alert alert-info">
+              {{ 'ui.testModeUseAnyFourDigitsThe' | translate }}
+            </div>
 
-          @if (error(); as message) {
-            <div class="alert alert-error" role="alert">{{ message | translate }}</div>
-          }
-          <form [formGroup]="form" (ngSubmit)="submit()">
-            <div class="field">
-              <label id="card-brand-label">{{ 'ui.brand' | translate }}</label>
-              <mat-select smartgnSelect id="card-brand" aria-labelledby="card-brand-label" formControlName="brand">
-                @for (brand of brands; track brand) {
-                  <mat-option [value]="brand">{{ brand }}</mat-option>
+            @if (error(); as message) {
+              <div class="alert alert-error" role="alert">{{ message | translate }}</div>
+            }
+            <form [formGroup]="form" (ngSubmit)="submit()">
+              <div class="field">
+                <label id="card-brand-label">{{ 'ui.brand' | translate }}</label>
+                <mat-select smartgnSelect id="card-brand" aria-labelledby="card-brand-label" formControlName="brand">
+                  @for (brand of brands; track brand) {
+                    <mat-option [value]="brand">{{ brand }}</mat-option>
+                  }
+                </mat-select>
+              </div>
+              <div class="field">
+                <label for="card-last-four">{{ 'ui.lastFourDigits' | translate }}</label>
+                <input id="card-last-four" formControlName="lastFour" maxlength="4" placeholder="4242" />
+                @if (form.controls.lastFour.touched && form.controls.lastFour.invalid) {
+                  <span class="field-error">{{ 'ui.enterExactlyFourDigits' | translate }}</span>
                 }
-              </mat-select>
-            </div>
-            <div class="field">
-              <label for="card-last-four">{{ 'ui.lastFourDigits' | translate }}</label>
-              <input id="card-last-four" formControlName="lastFour" maxlength="4" placeholder="4242" />
-              @if (form.controls.lastFour.touched && form.controls.lastFour.invalid) {
-                <span class="field-error">{{ 'ui.enterExactlyFourDigits' | translate }}</span>
-              }
-            </div>
-            <div class="field">
-              <label for="card-token">{{ 'ui.providerToken' | translate }}{{ tokenRequired ? '' : ' (optional)' }}</label>
-              <input id="card-token" formControlName="providerToken" [required]="tokenRequired" />
-              @if (form.controls.providerToken.touched && form.controls.providerToken.invalid) {
-                <span class="field-error">{{ 'ui.enterTheTokenIssuedByThePayment' | translate }}</span>
-              }
-            </div>
-
-            <div class="form-actions">
-              <button class="btn btn-secondary" type="button" (click)="cancelForm()"><mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}</button>
-              <button class="btn btn-primary" type="submit" [disabled]="saving()">
-                <mat-icon>add_card</mat-icon> {{ saving() ? ('ui.saving' | translate) : ('ui.addCard' | translate) }}
-              </button>
-            </div>
-          </form>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-secondary" type="button" (click)="cancelForm()"><mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}</button>
+                <button class="btn btn-primary" type="submit" [disabled]="saving()">
+                  <mat-icon>add_card</mat-icon> {{ saving() ? ('ui.saving' | translate) : ('ui.addCard' | translate) }}
+                </button>
+              </div>
+            </form>
+          }
         </section>
       </ng-template>
     }

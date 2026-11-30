@@ -149,6 +149,12 @@
   gap: 8px;
 }
 
+.visit-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
 .diagnosis {
   border-left: 3px solid var(--smartgn-primary);
   padding-left: 10px;

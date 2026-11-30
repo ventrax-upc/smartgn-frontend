@@ -55,6 +55,7 @@
                 <th scope="col">{{ 'ui.accreditation' | translate }}</th>
                 <th scope="col">{{ 'ui.contact' | translate }}</th>
                 <th scope="col">{{ 'ui.status' | translate }}</th>
+                <th scope="col">{{ 'ui.actions' | translate }}</th>
               </tr>
             </thead>
             <tbody>
@@ -78,6 +79,11 @@
                       {{ technician.available && technician.active ? ('ui.available' | translate) : ('ui.unavailable' | translate) }}
                     </span>
                   </td>
+                  <td>
+                    <button class="btn btn-ghost btn-sm" type="button" [disabled]="saving()" (click)="startEdit(technician)">
+                      <mat-icon>edit</mat-icon> {{ 'ui.edit' | translate }}
+                    </button>
+                  </td>
                 </tr>
               }
             </tbody>
@@ -89,10 +95,7 @@
     @if (showForm()) {
       <ng-template appFormDialog (dismissed)="cancelForm()">
         <section class="secondary-form-dialog">
-          <h2 id="secondary-form-title">{{ 'ui.registerATechnician' | translate }}</h2>
-          <p class="card-subtitle">
-            {{ 'ui.theBackendCreatesTheTechnicianAsAvailable' | translate }}
-          </p>
+          <h2 id="secondary-form-title">{{ (editing() ? 'ui.editTechnician' : 'ui.registerATechnician') | translate }}</h2>
 
           @if (error(); as message) {
             <div class="alert alert-error" role="alert">{{ message | translate }}</div>
@@ -127,10 +130,21 @@
               }
             </div>
 
+            <div class="field">
+              <label for="tech-specialty">{{ 'ui.technicianSpecialty' | translate }}</label>
+              <input id="tech-specialty" formControlName="specialty" maxlength="80" />
+            </div>
+            @if (editing()) {
+              <label class="check-field" for="tech-available">
+                <input id="tech-available" type="checkbox" formControlName="available" />
+                <span>{{ 'ui.availableForNewAssignments' | translate }}</span>
+              </label>
+            }
+
             <div class="form-actions">
               <button class="btn btn-secondary" type="button" (click)="cancelForm()"><mat-icon>close</mat-icon> {{ 'ui.cancel' | translate }}</button>
               <button class="btn btn-primary" type="submit" [disabled]="saving()">
-                <mat-icon>engineering</mat-icon> {{ saving() ? ('ui.saving' | translate) : ('ui.registerTechnician' | translate) }}
+                <mat-icon>engineering</mat-icon> {{ saving() ? ('ui.saving' | translate) : editing() ? ('ui.saveChanges' | translate) : ('ui.registerTechnician' | translate) }}
               </button>
             </div>
           </form>

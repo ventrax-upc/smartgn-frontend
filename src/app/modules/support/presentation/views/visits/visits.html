@@ -118,7 +118,7 @@
                       [aria-label]="'ui.technician' | translate"
                     >
                       <mat-option value="">{{ 'ui.selectATechnician' | translate }}</mat-option>
-                      @for (technician of technicians(); track technician.id) {
+                      @for (technician of availableTechnicians(); track technician.id) {
                         <mat-option [value]="technician.id">
                           {{ technician.fullName }} · {{ technician.accreditationCode }}
                         </mat-option>

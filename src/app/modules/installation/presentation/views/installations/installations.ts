@@ -1,3 +1,6 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef } from '@angular/core';
+import { InstallationsApi, InstallationTargetOption } from '../../../infrastructure/installations-api';
 import { FormDialog } from '../../../../../shared/presentation/components/form-dialog';
 import { SmartgnSelect } from '../../../../../shared/presentation/components/smartgn-select';
 import { EmptyState, LoadingState } from '../../../../../shared/presentation/components/view-state';
@@ -23,6 +26,8 @@ import { ConfirmDialog } from '../../../../../shared/presentation/components/con
 export class InstallationsPage implements OnInit {
   protected readonly lang = inject(LanguageService).lang;
   private readonly store = inject(InstallationsStore);
+  private readonly api = inject(InstallationsApi);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly installersStore = inject(InstallersStore);
   private readonly dialog = inject(MatDialog);
 
@@ -33,6 +38,8 @@ export class InstallationsPage implements OnInit {
   protected readonly openCount = this.store.openCount;
   protected readonly completedCount = this.store.completedCount;
   protected readonly inProgressCount = this.store.inProgressCount;
+  protected readonly installersLoading = this.installersStore.loading;
+  protected readonly installersError = this.installersStore.error;
   protected readonly installers = this.installersStore.items;
   protected readonly success = signal<string | null>(null);
   protected readonly selection = signal<Record<string, string>>({});
@@ -63,7 +70,7 @@ export class InstallationsPage implements OnInit {
   }
 
   private reload(): void {
-    if (this.loading() || this.saving()) return;
+    if (this.loading() || this.saving() || this.reviewing() || this.linking()) return;
     this.store.load();
     this.installersStore.load();
   }
@@ -84,12 +91,54 @@ export class InstallationsPage implements OnInit {
     });
   }
 
+  protected readonly linking = signal<{ installation: Installation } | null>(null);
+  protected readonly targetOptions = signal<InstallationTargetOption[]>([]);
+  protected readonly targetLoading = signal(false);
+  protected readonly targetError = signal<string | null>(null);
+  protected readonly targetSelection = signal('');
+  protected readonly targetSubmitted = signal(false);
+
+  protected openTarget(installation: Installation): void {
+    const request = { installation };
+    this.linking.set(request);
+    this.targetOptions.set([]);
+    this.targetError.set(null);
+    this.targetSelection.set('');
+    this.targetSubmitted.set(false);
+    this.targetLoading.set(true);
+    this.api.getTargetOptions(installation.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (options) => {
+        if (this.linking() !== request) return;
+        this.targetOptions.set(options);
+        this.targetLoading.set(false);
+      },
+      error: (err: Error) => {
+        if (this.linking() !== request) return;
+        this.targetError.set(err.message);
+        this.targetLoading.set(false);
+      },
+    });
+  }
+
+  protected linkTarget(installation: Installation): void {
+    const option = this.targetOptions().find(({ supplyPointId }) => supplyPointId === this.targetSelection());
+    if (!option || this.saving()) return;
+    this.targetSubmitted.set(true);
+    this.store.linkTarget(installation, option, () => {
+      this.linking.set(null);
+      this.success.set('installationTarget.linked');
+    });
+  }
+
   protected readonly reviewing = signal<Installation | null>(null);
+  protected readonly reviewInstallerId = signal('');
   protected readonly reviewSubmitted = signal(false);
 
   protected openCorrectiveReview(installation: Installation): void {
     this.reviewSubmitted.set(false);
+    this.reviewInstallerId.set('');
     this.reviewing.set(installation);
+    if (!this.installersLoading()) this.installersStore.load();
   }
 
   protected reviewInstallers(installation: Installation) {
@@ -99,7 +148,8 @@ export class InstallationsPage implements OnInit {
   }
 
   protected correctiveReview(installation: Installation, installerId: string, reason: string): void {
-    if (!installerId || !reason.trim() || this.saving()) return;
+    if (!this.reviewInstallers(installation).some(candidate => candidate.id === installerId) ||
+        !reason.trim() || this.saving() || this.installersLoading() || this.installersError()) return;
     this.reviewSubmitted.set(true);
     this.store.correctiveReview(installation, installerId, reason.trim(), () => {
       this.reviewing.set(null);

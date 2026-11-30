@@ -279,6 +279,9 @@
     }
   },
   "ui": {
+    "editTechnician": "Editar técnico",
+    "technicianUpdated": "Técnico actualizado.",
+    "technicianSpecialty": "Especialidad",
     "recoveryEmailInstructions": "Ingresa el correo registrado en SmartGN.",
     "recoverySendCode": "Enviar código",
     "recoveryCodeInstructions": "Si tu cuenta puede recuperarse, revisa tu bandeja de entrada para obtener el código de seis dígitos.",
@@ -998,7 +1001,33 @@
     "title": "Coordinar visita correctiva",
     "reason": "Motivo de la revisión correctiva"
   },
+  "installationTarget": {
+    "action": "Vincular punto de suministro",
+    "label": "Inmueble y punto de suministro",
+    "select": "Selecciona un punto de suministro",
+    "empty": "Este cliente no tiene puntos de suministro activos. Pídele que registre un inmueble y un punto de suministro en SmartGN.",
+    "linked": "Punto de suministro vinculado. Ya puedes asignar un instalador."
+  },
+  "niubiz": {
+    "savedPaymentPending": "Se solicitó el pago. Pro se activará cuando se confirme.",
+    "installationSteps": "Si hiciste la solicitud en la landing, registra tu inmueble y punto de suministro para que Operaciones vincule la solicitud, asigne un instalador y complete el trabajo.",
+    "sandbox": "Niubiz Sandbox · Solo tarjetas de prueba",
+    "number": "Número de tarjeta",
+    "expiry": "Fecha de vencimiento",
+    "cvc": "Código de seguridad (CVV)",
+    "loading": "Preparando Niubiz…",
+    "pay": "Pagar en Sandbox",
+    "retry": "Reintentar",
+    "check": "Consultar estado del pago",
+    "pending": "El pago sigue sin confirmar. Consulta su estado antes de volver a intentarlo.",
+    "unavailable": "Niubiz Sandbox no está disponible. Vuelve a intentarlo.",
+    "cardError": "Niubiz no pudo validar la tarjeta. Revisa los datos de prueba.",
+    "declined": "Tarjeta rechazada. Tu plan Free sigue activo.",
+    "registerFirst": "Agrega una tarjeta de prueba antes de pagar el plan Pro.",
+    "oneMonth": "Este pago en Sandbox cubre un mes. Ingresa la tarjeta en Niubiz para autorizarlo."
+  },
   "installationReview": {
+    "noEligibleInstaller": "No hay otro instalador acreditado disponible para esta revisión.",
     "action": "Coordinar revisión correctiva",
     "reason": "Motivo de la revisión",
     "created": "Revisión correctiva coordinada"

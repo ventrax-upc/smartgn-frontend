@@ -8,6 +8,7 @@ import { BaseEntity } from '../../../../shared/domain/model/base-entity';
 export class Technician implements BaseEntity {
   private readonly _id: string;
   private readonly _fullName: string;
+  readonly specialty: string;
   private readonly _accreditationCode: string;
   private readonly _email: string;
   private readonly _phone: string;
@@ -17,6 +18,7 @@ export class Technician implements BaseEntity {
   constructor(props: {
     id: string;
     fullName: string;
+    specialty?: string;
     accreditationCode: string;
     email: string;
     phone: string;
@@ -25,6 +27,7 @@ export class Technician implements BaseEntity {
   }) {
     this._id = props.id;
     this._fullName = props.fullName;
+    this.specialty = props.specialty ?? "";
     this._accreditationCode = props.accreditationCode;
     this._email = props.email;
     this._phone = props.phone;
