@@ -49,6 +49,14 @@ export class PaymentApi {
     );
   }
 
+  saveSimulatedCard(lastFour: string, approvedFixture: boolean): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(`${this.base}/payment-methods/sandbox/simulated`, { lastFour, approvedFixture });
+  }
+
+  paySimulatedPro(paymentMethodId: string): Observable<NiubizOrder> {
+    return this.http.post<NiubizOrder>(`${this.base}/subscriptions/pro/sandbox/simulated`, { paymentMethodId });
+  }
+
   sandboxProOrder(): Observable<NiubizOrder> {
     return this.http.post<NiubizOrder>(`${this.base}/subscriptions/pro/sandbox`, {});
   }

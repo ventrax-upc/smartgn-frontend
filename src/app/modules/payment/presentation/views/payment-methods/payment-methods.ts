@@ -11,6 +11,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { PaymentApi } from '../../../infrastructure/payment-api';
+import { SimulatedCard } from '../../simulated-card';
 import { NiubizCard } from '../../niubiz-card';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
 import { PaymentMethod } from '../../../domain/model/payment-method.entity';
@@ -18,7 +19,7 @@ import { ConfirmDialog } from '../../../../../shared/presentation/components/con
 
 @Component({
   selector: 'app-payment-methods',
-  imports: [NiubizCard, RouterLink, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, ReactiveFormsModule, MatIcon],
+  imports: [SimulatedCard, NiubizCard, RouterLink, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, ReactiveFormsModule, MatIcon],
   templateUrl: './payment-methods.html',
   styleUrl: './payment-methods.css',
 })
@@ -37,6 +38,7 @@ export class PaymentMethodsPage implements OnInit {
   protected readonly success = signal<string | null>(null);
   protected readonly brands = ['VISA', 'MASTERCARD', 'AMEX', 'DINERS'];
 
+  protected readonly sandbox = signal(false);
   protected readonly enrollment = signal<boolean | null>(null);
   protected readonly localFixture = environment.showDemoAccounts;
 
@@ -57,7 +59,10 @@ export class PaymentMethodsPage implements OnInit {
     this.store.load();
     if (!this.localFixture) {
       this.api.sandboxFeatures().subscribe({
-        next: ({ cardEnrollmentEnabled }) => this.enrollment.set(cardEnrollmentEnabled),
+        next: ({ enabled, cardEnrollmentEnabled }) => {
+          this.sandbox.set(enabled);
+          this.enrollment.set(cardEnrollmentEnabled);
+        },
         error: () => this.enrollment.set(false),
       });
     }
