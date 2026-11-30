@@ -41,7 +41,12 @@ export class PaymentMethod implements BaseEntity {
     return this._active;
   }
 
+  get simulated(): boolean {
+    return this._brand === 'DEMO_VISA' || this._brand === 'DEMO_TEST';
+  }
+
   get label(): string {
+    if (this.simulated) return `Sandbox •••• ${this._lastFour}`;
     return `${this._brand} •••• ${this._lastFour}`;
   }
 }

@@ -41,7 +41,7 @@
           @for (method of items(); track method.id) {
             <article class="card payment-card">
               <div class="payment-card-head">
-                <span class="brand">{{ method.brand }}</span>
+                <span class="brand">{{ method.simulated ? ('niubiz.simulatedCard' | translate) : method.brand }}</span>
                 @if (method.isDefault) {
                   <span class="chip chip-green">{{ 'ui.default' | translate }}</span>
                 }
@@ -82,12 +82,10 @@
               <app-loading-state messageKey="niubiz.loading" />
             } @else if (enrollment()) {
               <app-niubiz-card mode="register" (completed)="sandboxCardSaved()" (cancelled)="cancelForm()" />
+            } @else if (sandbox()) {
+              <app-simulated-card (completed)="sandboxCardSaved()" (cancelled)="cancelForm()" />
             } @else {
-              <p class="alert alert-info">{{ 'niubiz.enrollmentUnavailable' | translate }}</p>
-              <div class="form-actions">
-                <button class="btn btn-secondary" type="button" (click)="cancelForm()">{{ 'ui.cancel' | translate }}</button>
-                <a class="btn btn-primary" routerLink="/payments/subscription">{{ 'ui.subscription' | translate }}</a>
-              </div>
+              <p class="alert alert-info">{{ 'niubiz.unavailable' | translate }}</p>
             }
           } @else {
             <p class="card-subtitle">

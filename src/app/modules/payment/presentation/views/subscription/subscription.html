@@ -119,7 +119,7 @@
               <mat-icon>home_work</mat-icon> {{ 'sidebar.properties' | translate }}
             </a>
           } @else {
-            <button class="btn btn-primary" type="button" [disabled]="checkingProvider()" (click)="showActivationForm.set(true)"><mat-icon>workspace_premium</mat-icon> {{ 'subscription.activateAction' | translate }}</button>
+            <button class="btn btn-primary" type="button" [disabled]="checkingProvider()" (click)="openActivation()"><mat-icon>workspace_premium</mat-icon> {{ 'subscription.activateAction' | translate }}</button>
             @if (showActivationForm()) {
               <ng-template appFormDialog (dismissed)="showActivationForm.set(false)">
                 <section class="secondary-form-dialog">
@@ -128,8 +128,38 @@
                     <p class="alert alert-error" role="alert">{{ 'niubiz.unavailable' | translate }}</p>
                   } @else if (sandbox()) {
                     @if (!cardEnrollment()) {
-                      <p class="card-subtitle">{{ 'niubiz.sandboxOneTime' | translate }}</p>
-                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" (checkoutRetry)="reopenSandbox()" />
+                      @if (methodsLoading()) {
+                        <app-loading-state messageKey="niubiz.loading" />
+                      } @else if (methodsError(); as message) {
+                        <p class="alert alert-error" role="alert">{{ message | translate }}</p>
+                        <button class="btn btn-secondary" type="button" (click)="sandboxCardSaved()">{{ 'niubiz.retry' | translate }}</button>
+                      } @else {
+                        @if (simulatedError(); as message) {
+                          <p class="alert alert-error" role="alert">{{ message | translate }}</p>
+                        }
+                        @if (simulatedEntry() || !simulatedCards().length) {
+                          <p class="card-subtitle">{{ 'niubiz.registerFirst' | translate }}</p>
+                          <app-simulated-card (completed)="simulatedCardSaved($event)" (cancelled)="showActivationForm.set(false)" />
+                        } @else {
+                          <div class="field">
+                            <label for="demo-pro-card">{{ 'payments.methodLabel' | translate }}</label>
+                            <select id="demo-pro-card" #demoCard [value]="selectedMethod() || simulatedCards()[0].id"
+                                    (change)="selectedMethod.set(demoCard.value)">
+                              @for (method of simulatedCards(); track method.id) {
+                                <option [value]="method.id">{{ method.label }}</option>
+                              }
+                            </select>
+                          </div>
+                          <div class="form-actions">
+                            <button class="btn btn-secondary" type="button" [disabled]="simulatedBusy()" (click)="simulatedEntry.set(true)">
+                              {{ 'payments.addCard' | translate }}
+                            </button>
+                            <button class="btn btn-primary" type="button" [disabled]="simulatedBusy()" (click)="paySimulated()">
+                              {{ 'niubiz.paySimulated' | translate }}
+                            </button>
+                          </div>
+                        }
+                      }
                     } @else if (methodsLoading()) {
                       <app-loading-state messageKey="niubiz.loading" />
                     } @else if (methodsError(); as message) {

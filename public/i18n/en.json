@@ -1009,8 +1009,10 @@
     "linked": "Supply point linked. You can now assign an installer."
   },
   "niubiz": {
-    "sandboxOneTime": "This Sandbox checkout covers one month. Enter your test card in Niubiz before confirming payment. The card is used only for this checkout.",
-    "enrollmentUnavailable": "This Sandbox merchant cannot save reusable cards. You can still enter a test card when you pay for Pro from Subscription.",
+    "simulatedCard": "Simulated card",
+    "simulatedCardHint": "Use test cards only. SmartGN saves a simulated reference and the last four digits.",
+    "paySimulated": "Pay with simulated card",
+    "simulatedPaymentError": "Could not complete the simulated payment. Check the order status and try again.",
     "savedPaymentPending": "Payment requested. Pro activates once payment is confirmed.",
     "installationSteps": "For a request made on the landing page, register your property and supply point so the operations team can link the request, assign an installer and complete the work.",
     "sandbox": "Niubiz Sandbox · Test cards only",
