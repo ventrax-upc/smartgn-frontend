@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, map, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { PaymentMethod } from '../domain/model/payment-method.entity';
 import { PaymentOrder } from '../domain/model/payment-order.entity';
@@ -17,6 +17,20 @@ import {
   SubscriptionResource,
 } from './payment-response';
 
+export interface NiubizSession {
+  id?: string;
+  sessionKey: string;
+  merchantId: string;
+  purchaseNumber: string;
+  amount: number;
+  channel?: 'paycard';
+}
+
+export interface NiubizOrder {
+  id: string;
+  status: 'PENDING' | 'CONFIRMED' | 'DECLINED' | 'UNKNOWN';
+}
+
 @Injectable({ providedIn: 'root' })
 export class PaymentApi {
   private readonly http = inject(HttpClient);
@@ -24,6 +38,36 @@ export class PaymentApi {
   private readonly methodAssembler = inject(PaymentMethodAssembler);
   private readonly orderAssembler = inject(PaymentOrderAssembler);
   private readonly base = environment.apiUrl;
+
+  sandboxAvailable(): Observable<boolean> {
+    return this.http.get<{ enabled: boolean }>(`${this.base}/subscriptions/pro/sandbox`).pipe(
+      map(({ enabled }) => enabled),
+      catchError((err) => err.status === 404 ? of(false) : throwError(() => err)),
+    );
+  }
+
+  sandboxProOrder(): Observable<NiubizOrder> {
+    return this.http.post<NiubizOrder>(`${this.base}/subscriptions/pro/sandbox`, {});
+  }
+
+  sandboxProStatus(id: string): Observable<NiubizOrder> {
+    return this.http.get<NiubizOrder>(`${this.base}/subscriptions/pro/sandbox/${id}`);
+  }
+
+  sandboxSession(orderId?: string): Observable<NiubizSession> {
+    const path = orderId ? `subscriptions/pro/sandbox/${orderId}` : 'payment-methods/sandbox';
+    return this.http.post<NiubizSession>(`${this.base}/${path}/session`, {});
+  }
+
+  sandboxAuthorize(id: string, transactionToken: string): Observable<NiubizOrder> {
+    return this.http.post<NiubizOrder>(`${this.base}/subscriptions/pro/sandbox/${id}/authorize`, { transactionToken });
+  }
+
+  sandboxRegister(id: string, transactionToken: string): Observable<{ id: string }> {
+    return this.http.post<{ id: string }>(
+      `${this.base}/payment-methods/sandbox/${id}/register`, { transactionToken },
+    );
+  }
 
   getSubscription(): Observable<Subscription> {
     return this.http.get<SubscriptionResource>(`${this.base}/subscriptions/me`).pipe(

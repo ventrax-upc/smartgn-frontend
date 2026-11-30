@@ -3,11 +3,6 @@ import { Technician } from '../domain/model/technician.entity';
 import { SupportApi } from '../infrastructure/support-api';
 import { TechnicianInputResource } from '../infrastructure/support-response';
 
-/*
-  GET /support/technicians returns only available, active technicians, so this
-  store is an assignment pool. There is no enable/disable endpoint in the
-  support-maintenance service.
-*/
 @Injectable({ providedIn: 'root' })
 export class TechniciansStore {
   private readonly api = inject(SupportApi);
@@ -25,9 +20,10 @@ export class TechniciansStore {
   readonly error = this.errorSignal.asReadonly();
 
   readonly count = computed(() => this.itemsSignal().length);
-  readonly availableCount = computed(
-    () => this.itemsSignal().filter((technician) => technician.available && technician.active).length,
+  readonly availableItems = computed(() =>
+    this.items().filter((technician) => technician.available && technician.active),
   );
+  readonly availableCount = computed(() => this.availableItems().length);
 
   load(): void {
     this.loadingSignal.set(true);
@@ -44,20 +40,32 @@ export class TechniciansStore {
     });
   }
 
-  create(
-    input: TechnicianInputResource,
-    callbacks?: { onSuccess?: (technician: Technician) => void; onError?: (message: string) => void },
+  clearError(): void {
+    this.errorSignal.set(null);
+  }
+
+  save(
+    input: TechnicianInputResource & { available?: boolean },
+    editing: Technician | null,
+    onSuccess: () => void,
   ): void {
+    if (this.saving()) return;
+    this.clearError();
     this.savingSignal.set(true);
-    this.api.createTechnician(input).subscribe({
+    const request = editing
+      ? this.api.updateTechnician(editing.id, input)
+      : this.api.createTechnician(input);
+    request.subscribe({
       next: (technician) => {
-        this.itemsSignal.update((items) => [...items, technician]);
+        this.itemsSignal.update((items) =>
+          editing ? items.map((item) => item.id === technician.id ? technician : item) : [...items, technician],
+        );
         this.savingSignal.set(false);
-        callbacks?.onSuccess?.(technician);
+        onSuccess();
       },
       error: (err) => {
         this.savingSignal.set(false);
-        callbacks?.onError?.(this.messageFrom(err));
+        this.errorSignal.set(this.messageFrom(err));
       },
     });
   }

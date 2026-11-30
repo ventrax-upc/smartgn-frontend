@@ -44,6 +44,7 @@ export class TechnicianAssembler {
     return new Technician({
       id: resource.technicianId,
       fullName: resource.fullName,
+      specialty: resource.specialty,
       accreditationCode: resource.accreditationCode,
       email: resource.email,
       phone: resource.phone,

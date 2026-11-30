@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
+import { Technician } from '../../../domain/model/technician.entity';
 import { TechniciansStore } from '../../../application/technicians.store';
 
 @Component({
@@ -22,6 +23,7 @@ export class TechniciansPage implements OnInit {
   protected readonly error = this.store.error;
   protected readonly count = this.store.count;
   protected readonly availableCount = this.store.availableCount;
+  protected readonly editing = signal<Technician | null>(null);
   protected readonly showForm = signal(false);
   protected readonly success = signal<string | null>(null);
 
@@ -30,6 +32,8 @@ export class TechniciansPage implements OnInit {
     accreditationCode: new FormControl('', [Validators.required, Validators.maxLength(60)]),
     phone: new FormControl('', [Validators.required, Validators.maxLength(30)]),
     email: new FormControl('', [Validators.required, Validators.email]),
+    specialty: new FormControl('', [Validators.maxLength(80)]),
+    available: new FormControl(true, { nonNullable: true }),
   });
 
   constructor() {
@@ -46,13 +50,31 @@ export class TechniciansPage implements OnInit {
   }
 
   protected startCreate(): void {
-    this.form.reset({ fullName: '', accreditationCode: '', phone: '', email: '' });
+    this.openForm(null);
+  }
+
+  protected startEdit(technician: Technician): void {
+    this.openForm(technician);
+  }
+
+  private openForm(technician: Technician | null): void {
+    this.editing.set(technician);
+    this.form.reset({
+      fullName: technician?.fullName ?? '',
+      accreditationCode: technician?.accreditationCode ?? '',
+      phone: technician?.phone ?? '',
+      email: technician?.email ?? '',
+      specialty: technician?.specialty ?? '',
+      available: technician?.available ?? true,
+    });
+    this.store.clearError();
     this.showForm.set(true);
     this.success.set(null);
   }
 
   protected cancelForm(): void {
     this.showForm.set(false);
+    this.editing.set(null);
   }
 
   protected submit(): void {
@@ -61,18 +83,21 @@ export class TechniciansPage implements OnInit {
       return;
     }
     const value = this.form.getRawValue();
-    this.store.create(
+    const editing = this.editing();
+    const specialty = value.specialty?.trim();
+    this.store.save(
       {
         fullName: value.fullName?.trim() ?? '',
         accreditationCode: value.accreditationCode?.trim() ?? '',
         phone: value.phone?.trim() ?? '',
         email: value.email?.trim() ?? '',
+        specialty: specialty || undefined,
+        available: editing && value.available !== editing.available ? value.available : undefined,
       },
-      {
-        onSuccess: () => {
-          this.showForm.set(false);
-          this.success.set('ui.technicianRegisteredAndAvailableForAssignments');
-        },
+      editing,
+      () => {
+        this.cancelForm();
+        this.success.set(editing ? 'ui.technicianUpdated' : 'ui.technicianRegisteredAndAvailableForAssignments');
       },
     );
   }

@@ -12,11 +12,13 @@ import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SubscriptionStore } from '../../../application/subscription.store';
+import { NiubizCard } from '../../niubiz-card';
+import { PaymentApi } from '../../../infrastructure/payment-api';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
 
 @Component({
   selector: 'app-subscription',
-  imports: [FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, CurrencyPipe, DatePipe, RouterLink, MatIcon, TranslatePipe],
+  imports: [NiubizCard, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, CurrencyPipe, DatePipe, RouterLink, MatIcon, TranslatePipe],
   templateUrl: './subscription.html',
   styleUrl: './subscription.css',
 })
@@ -24,6 +26,7 @@ export class SubscriptionPage implements OnInit {
   protected readonly lang = inject(LanguageService).lang;
   private readonly dialog = inject(MatDialog);
   private readonly store = inject(SubscriptionStore);
+  private readonly api = inject(PaymentApi);
   private readonly methodsStore = inject(PaymentMethodsStore);
   private readonly translate = inject(TranslateService);
 
@@ -31,6 +34,11 @@ export class SubscriptionPage implements OnInit {
   protected readonly loading = this.store.loading;
   protected readonly saving = this.store.saving;
   protected readonly error = this.store.error;
+  protected readonly sandbox = signal(false);
+  protected readonly checkingProvider = signal(true);
+  protected readonly providerError = signal(false);
+  protected readonly methodsLoading = this.methodsStore.loading;
+  protected readonly methodsError = this.methodsStore.error;
   protected readonly methods = this.methodsStore.items;
   protected readonly defaultMethod = this.methodsStore.defaultMethod;
   protected readonly showActivationForm = signal(false);
@@ -45,6 +53,20 @@ export class SubscriptionPage implements OnInit {
   ngOnInit(): void {
     this.store.load();
     this.methodsStore.load();
+    this.api.sandboxAvailable().subscribe({
+      next: (enabled) => { this.sandbox.set(enabled); this.checkingProvider.set(false); },
+      error: () => { this.providerError.set(true); this.checkingProvider.set(false); },
+    });
+  }
+
+  protected sandboxCardSaved(): void {
+    this.methodsStore.load();
+  }
+
+  protected sandboxPaid(): void {
+    this.showActivationForm.set(false);
+    this.store.load();
+    this.success.set(this.translate.instant('subscription.messages.activatedSuccess'));
   }
 
   private reload(): void {
@@ -62,7 +84,10 @@ export class SubscriptionPage implements OnInit {
     this.store.subscribePro(methodId, this.autoRenew(), {
       onSuccess: () => {
         this.showActivationForm.set(false);
-        this.success.set(this.translate.instant('subscription.messages.activatedSuccess'));
+        const message = this.subscription()?.proActive
+          ? 'subscription.messages.activatedSuccess'
+          : 'niubiz.savedPaymentPending';
+        this.success.set(this.translate.instant(message));
       },
     });
   }

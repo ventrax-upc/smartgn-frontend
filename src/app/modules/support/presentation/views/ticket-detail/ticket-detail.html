@@ -248,11 +248,6 @@
                     @if (visit.correctiveReason) {
                       <p>{{ 'correctiveVisit.reason' | translate }} · {{ visit.correctiveReason }}</p>
                     }
-                    @if (isSuperAdmin() && current.status === 'RESOLVED' && visit.isCompleted && canRequestCorrective(visit)) {
-                      <button class="btn btn-secondary btn-sm" type="button" (click)="openVisitForm(visit.id)">
-                        <mat-icon>event_repeat</mat-icon> {{ 'correctiveVisit.title' | translate }}
-                      </button>
-                    }
                     @if (visit.requestedWindowStart) {
                       {{ visit.requestedWindowStart | date: 'dd MMM yyyy, HH:mm' : undefined : lang() }}
                     } @else {
@@ -281,6 +276,13 @@
                   }
 
                   @if (isSuperAdmin()) {
+                    @if (current.status === 'RESOLVED' && visit.isCompleted && canRequestCorrective(visit)) {
+                      <div class="visit-actions">
+                        <button class="btn btn-secondary btn-sm" type="button" (click)="openVisitForm(visit.id)">
+                          <mat-icon>event_repeat</mat-icon> {{ 'correctiveVisit.title' | translate }}
+                        </button>
+                      </div>
+                    }
                     @if (visit.status === 'REQUESTED') {
                       <div class="inline-form">
                         <mat-select smartgnSelect
@@ -289,7 +291,7 @@
                           (selectionChange)="setTechnician(visit.id, $event.value)"
                         >
                           <mat-option value="">{{ 'ui.selectATechnician' | translate }}</mat-option>
-                          @for (technician of technicians(); track technician.id) {
+                          @for (technician of availableTechnicians(); track technician.id) {
                             <mat-option [value]="technician.id">
                               {{ technician.fullName }} · {{ technician.accreditationCode }}
                             </mat-option>
@@ -304,7 +306,7 @@
                           <mat-icon>person_add</mat-icon> {{ 'ui.assign' | translate }}
                         </button>
                       </div>
-                      @if (technicians().length === 0) {
+                      @if (availableTechnicians().length === 0) {
                         <span class="cell-muted">{{ 'ui.noAvailableTechnicians2' | translate }}</span>
                       }
                     }

@@ -704,6 +704,57 @@ app.get('/api/v1/installations/:id', authenticate, requireSuperAdmin, (req, res)
   res.json(enrichInstallation(installation));
 });
 
+function pendingInstallation(req, res) {
+  const installation = db.installations.find((item) => item.id === req.params.id);
+  if (!installation) {
+    fail(res, 404, 'NOT_FOUND', 'Installation not found');
+    return null;
+  }
+  if (installation.status !== 'PENDING' || !installation.accountId) {
+    fail(res, 409, 'INVALID_STATE', 'A paid pending installation is required');
+    return null;
+  }
+  return installation;
+}
+
+app.get('/api/v1/installations/:id/target', authenticate, requireSuperAdmin, (req, res) => {
+  const installation = pendingInstallation(req, res);
+  if (!installation) return;
+
+  const properties = new Map(db.properties
+    .filter((item) => item.accountId === installation.accountId && item.active)
+    .map((item) => [item.id, item]));
+  res.json(db.supplyPoints.filter((point) => point.active && properties.has(point.propertyId)).map((point) => {
+    const property = properties.get(point.propertyId);
+    return {
+      propertyId: property.id,
+      propertyName: property.name,
+      propertyAddress: property.address,
+      supplyPointId: point.id,
+      locationName: point.locationName,
+      serialNumber: point.serialNumber,
+    };
+  }));
+});
+
+app.put('/api/v1/installations/:id/target', authenticate, requireSuperAdmin, (req, res) => {
+  const installation = pendingInstallation(req, res);
+  if (!installation) return;
+
+  const { propertyId, supplyPointId, version } = req.body;
+  if (installation.version !== version) return fail(res, 409, 'CONFLICT', 'Installation changed');
+  const property = db.properties.find((item) => item.id === propertyId);
+  const point = db.supplyPoints.find((item) => item.id === supplyPointId);
+  if (!property?.active || property.accountId !== installation.accountId ||
+      !point?.active || point.propertyId !== propertyId) {
+    return fail(res, 403, 'FORBIDDEN', 'Target does not belong to the installation customer');
+  }
+
+  Object.assign(installation, { propertyId, pointId: supplyPointId, version: version + 1 });
+  persist();
+  res.json(enrichInstallation(installation));
+});
+
 app.post('/api/v1/installations/:id/assign', authenticate, requireSuperAdmin, (req, res) => {
   const installation = db.installations.find((i) => i.id === req.params.id);
   if (!installation) return fail(res, 404, 'NOT_FOUND', 'Installation not found');
@@ -713,6 +764,27 @@ app.post('/api/v1/installations/:id/assign', authenticate, requireSuperAdmin, (r
   }
   installation.installerId = installer.id;
   installation.status = 'ASSIGNED';
+  installation.version += 1;
+  persist();
+  res.json(enrichInstallation(installation));
+});
+
+app.post('/api/v1/installations/:id/corrective-review', authenticate, requireSuperAdmin, (req, res) => {
+  const installation = db.installations.find((item) => item.id === req.params.id);
+  if (!installation) return fail(res, 404, 'NOT_FOUND', 'Installation not found');
+  const { installerId, version } = req.body;
+  const reason = String(req.body.reason ?? '').trim();
+  if (installation.version !== version || !['IN_PROGRESS', 'COMPLETED'].includes(installation.status)) {
+    return fail(res, 409, 'INVALID_STATE', 'Reload the installation before requesting a corrective review');
+  }
+  const installer = db.installers.find((item) => item.id === installerId);
+  if (!reason || reason.length > 500 || !installer?.enabled || !installer.available ||
+      !installer.accreditationCode?.trim() || installation.installerId === installerId) {
+    return fail(res, 400, 'INVALID_INPUT', 'A different eligible installer and a review reason are required');
+  }
+  installation.installerId = installerId;
+  installation.status = 'ASSIGNED';
+  installation.completedAt = null;
   installation.version += 1;
   persist();
   res.json(enrichInstallation(installation));
@@ -916,8 +988,13 @@ app.post(['/api/v1/support/knowledge-articles', '/api/v1/support/articles'], aut
 
 /* Technicians ------------------------------------------------------- */
 
-app.get('/api/v1/support/technicians', authenticate, (_req, res) => {
-  res.json(db.technicians.filter((technician) => technician.available && technician.active));
+app.get('/api/v1/support/technicians', authenticate, (req, res) => {
+  const size = Number(req.query.size ?? 10);
+  const page = Number(req.query.page ?? 0);
+  const items = db.technicians.filter((technician) =>
+    technician.active && (req.query.available === undefined || String(technician.available) === req.query.available),
+  );
+  res.json(items.slice(page * size, (page + 1) * size));
 });
 
 app.post('/api/v1/support/technicians', authenticate, requireSuperAdmin, (req, res) => {
@@ -935,6 +1012,7 @@ app.post('/api/v1/support/technicians', authenticate, requireSuperAdmin, (req, r
     technicianId: `tec-${randomUUID()}`,
     fullName,
     accreditationCode,
+    specialty: req.body.specialty || 'Instalaciones Internas',
     email,
     phone,
     available: true,
@@ -943,6 +1021,23 @@ app.post('/api/v1/support/technicians', authenticate, requireSuperAdmin, (req, r
   db.technicians.push(technician);
   persist();
   res.status(201).json(technician);
+});
+
+app.put('/api/v1/support/technicians/:technicianId', authenticate, requireSuperAdmin, (req, res) => {
+  const technician = db.technicians.find((item) => item.technicianId === req.params.technicianId);
+  if (!technician) return fail(res, 404, 'NOT_FOUND', 'Technician not found');
+  const { fullName, accreditationCode, specialty, email, phone, available } = req.body;
+  if ([fullName, accreditationCode, email, phone].some((value) => value != null && !String(value).trim())) {
+    return fail(res, 400, 'INVALID_INPUT', 'Full name, accreditation code, email and phone must not be blank');
+  }
+  if (accreditationCode && db.technicians.some((item) => item !== technician && item.accreditationCode === accreditationCode)) {
+    return fail(res, 409, 'DUPLICATE_ACCREDITATION', 'The accreditation code is already registered');
+  }
+  Object.assign(technician, Object.fromEntries(
+    Object.entries({ fullName, accreditationCode, specialty, email, phone, available }).filter(([, value]) => value != null),
+  ));
+  persist();
+  res.json(technician);
 });
 
 /* Tickets ----------------------------------------------------------- */

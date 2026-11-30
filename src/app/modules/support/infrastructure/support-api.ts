@@ -90,7 +90,12 @@ export class SupportApi {
   /* Technicians ------------------------------------------------------- */
 
   getTechnicians(): Observable<Technician[]> {
-    return this.http.get<TechnicianResource[]>(`${this.url}/technicians`).pipe(
+    const size = 100;
+    const load = (page: number) =>
+      this.http.get<TechnicianResource[]>(`${this.url}/technicians`, { params: { page, size } });
+    return load(0).pipe(
+      expand((rows, page) => rows.length === size ? load(page + 1) : EMPTY),
+      reduce((all, rows) => all.concat(rows), [] as TechnicianResource[]),
       map((resources) => this.technicianAssembler.toEntitiesFromResponse(resources)),
       catchError((err) => throwError(() => this.toError(err, 'Could not load technicians.'))),
     );
@@ -100,6 +105,13 @@ export class SupportApi {
     return this.http.post<TechnicianResource>(`${this.url}/technicians`, input).pipe(
       map((resource) => this.technicianAssembler.toEntityFromResource(resource)),
       catchError((err) => throwError(() => this.toError(err, 'Could not create the technician.'))),
+    );
+  }
+
+  updateTechnician(id: string, input: TechnicianInputResource & { available?: boolean }): Observable<Technician> {
+    return this.http.put<TechnicianResource>(`${this.url}/technicians/${id}`, input).pipe(
+      map((resource) => this.technicianAssembler.toEntityFromResource(resource)),
+      catchError((err) => throwError(() => this.toError(err, 'Could not update the technician.'))),
     );
   }
 

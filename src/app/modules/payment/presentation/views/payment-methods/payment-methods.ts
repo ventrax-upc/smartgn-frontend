@@ -10,13 +10,14 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
+import { NiubizCard } from '../../niubiz-card';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
 import { PaymentMethod } from '../../../domain/model/payment-method.entity';
 import { ConfirmDialog } from '../../../../../shared/presentation/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-payment-methods',
-  imports: [RouterLink, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, ReactiveFormsModule, MatIcon],
+  imports: [NiubizCard, RouterLink, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, TranslatePipe, ReactiveFormsModule, MatIcon],
   templateUrl: './payment-methods.html',
   styleUrl: './payment-methods.css',
 })
@@ -34,7 +35,7 @@ export class PaymentMethodsPage implements OnInit {
   protected readonly success = signal<string | null>(null);
   protected readonly brands = ['VISA', 'MASTERCARD', 'AMEX', 'DINERS'];
 
-  protected readonly tokenRequired = !environment.showDemoAccounts;
+  protected readonly localFixture = environment.showDemoAccounts;
 
   protected readonly form = new FormGroup({
     brand: new FormControl('VISA', [Validators.required]),
@@ -42,7 +43,7 @@ export class PaymentMethodsPage implements OnInit {
       Validators.required,
       Validators.pattern(/^\d{4}$/),
     ]),
-    providerToken: new FormControl('', this.tokenRequired ? [Validators.required, Validators.pattern(/\S/)] : []),
+
   });
 
   constructor() {
@@ -59,13 +60,19 @@ export class PaymentMethodsPage implements OnInit {
   }
 
   protected startCreate(): void {
-    this.form.reset({ brand: 'VISA', lastFour: '', providerToken: '' });
+    this.form.reset({ brand: 'VISA', lastFour: '' });
     this.showForm.set(true);
     this.success.set(null);
   }
 
   protected cancelForm(): void {
     this.showForm.set(false);
+  }
+
+  protected sandboxCardSaved(): void {
+    this.cancelForm();
+    this.store.load();
+    this.success.set('ui.paymentMethodAddedToYourAccount');
   }
 
   protected submit(): void {
@@ -78,7 +85,6 @@ export class PaymentMethodsPage implements OnInit {
       {
         brand: value.brand ?? 'VISA',
         lastFour: value.lastFour ?? '',
-        providerToken: value.providerToken?.trim() || undefined,
       },
       {
         onSuccess: () => {

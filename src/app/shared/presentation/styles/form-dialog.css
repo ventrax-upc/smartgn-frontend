@@ -48,3 +48,18 @@
     padding: 18px;
   }
 }
+
+.secondary-form-dialog .check-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--smartgn-ink);
+  cursor: pointer;
+}
+
+.secondary-form-dialog .check-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--smartgn-primary);
+}

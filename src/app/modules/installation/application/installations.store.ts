@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { InstallationsApi } from '../infrastructure/installations-api';
+import { InstallationsApi, InstallationTargetOption } from '../infrastructure/installations-api';
 import { Installation, InstallationStatus } from '../domain/model/installation.entity';
 
 @Injectable({ providedIn: 'root' })
@@ -121,6 +121,24 @@ export class InstallationsStore {
         onSuccess();
       },
       error: err => {
+        this.savingSignal.set(false);
+        this.errorSignal.set(this.messageFrom(err));
+      },
+    });
+  }
+
+  linkTarget(installation: Installation, option: InstallationTargetOption, onSuccess: () => void): void {
+    if (this.saving()) return;
+    this.savingSignal.set(true);
+    this.errorSignal.set(null);
+    this.api.linkTarget(installation, option).subscribe({
+      next: (updated) => {
+        this.replace(updated);
+        this.savingSignal.set(false);
+        onSuccess();
+        this.load();
+      },
+      error: (err) => {
         this.savingSignal.set(false);
         this.errorSignal.set(this.messageFrom(err));
       },
