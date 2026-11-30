@@ -10,6 +10,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
+import { PaymentApi } from '../../../infrastructure/payment-api';
 import { NiubizCard } from '../../niubiz-card';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
 import { PaymentMethod } from '../../../domain/model/payment-method.entity';
@@ -23,6 +24,7 @@ import { ConfirmDialog } from '../../../../../shared/presentation/components/con
 })
 export class PaymentMethodsPage implements OnInit {
   private readonly store = inject(PaymentMethodsStore);
+  private readonly api = inject(PaymentApi);
   private readonly dialog = inject(MatDialog);
 
   protected readonly items = computed(() =>
@@ -35,6 +37,7 @@ export class PaymentMethodsPage implements OnInit {
   protected readonly success = signal<string | null>(null);
   protected readonly brands = ['VISA', 'MASTERCARD', 'AMEX', 'DINERS'];
 
+  protected readonly enrollment = signal<boolean | null>(null);
   protected readonly localFixture = environment.showDemoAccounts;
 
   protected readonly form = new FormGroup({
@@ -52,6 +55,12 @@ export class PaymentMethodsPage implements OnInit {
 
   ngOnInit(): void {
     this.store.load();
+    if (!this.localFixture) {
+      this.api.sandboxFeatures().subscribe({
+        next: ({ cardEnrollmentEnabled }) => this.enrollment.set(cardEnrollmentEnabled),
+        error: () => this.enrollment.set(false),
+      });
+    }
   }
 
   private reload(): void {

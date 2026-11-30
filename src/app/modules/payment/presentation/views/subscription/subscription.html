@@ -127,7 +127,10 @@
                   @if (providerError()) {
                     <p class="alert alert-error" role="alert">{{ 'niubiz.unavailable' | translate }}</p>
                   } @else if (sandbox()) {
-                    @if (methodsLoading()) {
+                    @if (!cardEnrollment()) {
+                      <p class="card-subtitle">{{ 'niubiz.sandboxOneTime' | translate }}</p>
+                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" />
+                    } @else if (methodsLoading()) {
                       <app-loading-state messageKey="niubiz.loading" />
                     } @else if (methodsError(); as message) {
                       <p class="alert alert-error" role="alert">{{ message | translate }}</p>

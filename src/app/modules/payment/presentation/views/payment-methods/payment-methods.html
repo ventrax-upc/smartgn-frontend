@@ -78,7 +78,17 @@
         <section class="secondary-form-dialog">
           <h2 id="secondary-form-title">{{ 'ui.addACard' | translate }}</h2>
           @if (!localFixture) {
-            <app-niubiz-card mode="register" (completed)="sandboxCardSaved()" (cancelled)="cancelForm()" />
+            @if (enrollment() === null) {
+              <app-loading-state messageKey="niubiz.loading" />
+            } @else if (enrollment()) {
+              <app-niubiz-card mode="register" (completed)="sandboxCardSaved()" (cancelled)="cancelForm()" />
+            } @else {
+              <p class="alert alert-info">{{ 'niubiz.enrollmentUnavailable' | translate }}</p>
+              <div class="form-actions">
+                <button class="btn btn-secondary" type="button" (click)="cancelForm()">{{ 'ui.cancel' | translate }}</button>
+                <a class="btn btn-primary" routerLink="/payments/subscription">{{ 'ui.subscription' | translate }}</a>
+              </div>
+            }
           } @else {
             <p class="card-subtitle">
               {{ 'ui.thisEnvironmentUsesALocalTestGateway' | translate }}
