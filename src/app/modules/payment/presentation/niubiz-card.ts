@@ -157,14 +157,21 @@ export class NiubizCard {
         purchasenumber: session.purchaseNumber,
         amount: Number(session.amount).toFixed(2),
         callbackurl: '',
+        font: 'https://fonts.googleapis.com/css?family=Montserrat:400&display=swap',
         language: this.language.lang().slice(0, 2).toLowerCase(),
       });
       const payform = this.payform;
       const initialized = Promise.all(this.fields.map(async (field) => {
         const element = await payform.createElement(field.type, {
           placeholder: field.placeholder,
-          style: { base: { color: '#f8fafc', fontFamily: 'sans-serif', fontSize: '16px',
-            placeholder: { color: '#a1afa8' } } },
+          style: {
+            base: {
+              color: '#f8fafc', fontWeight: 400, fontFamily: "'Montserrat', sans-serif",
+              fontSize: '16px', fontSmoothing: 'antialiased',
+              placeholder: { color: '#a1afa8' }, autofill: { color: '#f8fafc' },
+            },
+            invalid: { color: '#b91c1c', '::placeholder': { color: '#b91c1c' } },
+          },
         }, field.id);
         await element.promise;
         return element;
