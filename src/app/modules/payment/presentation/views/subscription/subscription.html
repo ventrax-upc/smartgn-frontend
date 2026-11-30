@@ -129,7 +129,7 @@
                   } @else if (sandbox()) {
                     @if (!cardEnrollment()) {
                       <p class="card-subtitle">{{ 'niubiz.sandboxOneTime' | translate }}</p>
-                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" />
+                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" (checkoutRetry)="reopenSandbox()" />
                     } @else if (methodsLoading()) {
                       <app-loading-state messageKey="niubiz.loading" />
                     } @else if (methodsError(); as message) {
@@ -140,7 +140,7 @@
                       <app-niubiz-card mode="register" (completed)="sandboxCardSaved()" (cancelled)="showActivationForm.set(false)" />
                     } @else {
                       <p class="card-subtitle">{{ 'niubiz.oneMonth' | translate }}</p>
-                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" />
+                      <app-niubiz-card mode="pro" (completed)="sandboxPaid()" (cancelled)="showActivationForm.set(false)" (checkoutRetry)="reopenSandbox()" />
                     }
                   } @else {
                     @if (error(); as message) {

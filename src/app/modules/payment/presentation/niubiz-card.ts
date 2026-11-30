@@ -84,7 +84,7 @@ function loadSdk(): Promise<Payform> {
             {{ (busy() ? 'niubiz.loading' : mode() === 'register' ? 'payments.addCard' : 'niubiz.pay') | translate }}
           </button>
         } @else {
-          <button class="btn btn-primary" type="button" (click)="prepare()">
+          <button class="btn btn-primary" type="button" (click)="retry()">
             {{ 'niubiz.retry' | translate }}
           </button>
         }
@@ -114,6 +114,7 @@ export class NiubizCard {
   readonly mode = input.required<'register' | 'pro'>();
   readonly completed = output<void>();
   readonly cancelled = output<void>();
+  readonly checkoutRetry = output<void>();
   protected readonly busy = signal(false);
   protected readonly ready = signal(false);
   protected readonly message = signal<string | null>(null);
@@ -126,6 +127,12 @@ export class NiubizCard {
 
   constructor() {
     afterNextRender(() => void this.prepare());
+  }
+
+  protected retry(): void {
+    // A new document resets Niubiz's hosted iframe registry after a checkout attempt.
+    if (this.mode() === 'pro' && this.order()) this.checkoutRetry.emit();
+    else void this.prepare();
   }
 
   protected async prepare(): Promise<void> {

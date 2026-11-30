@@ -16,6 +16,8 @@ import { NiubizCard } from '../../niubiz-card';
 import { PaymentApi } from '../../../infrastructure/payment-api';
 import { PaymentMethodsStore } from '../../../application/payment-methods.store';
 
+const resumeSandboxCheckout = 'smartgn:resumeSandboxCheckout';
+
 @Component({
   selector: 'app-subscription',
   imports: [NiubizCard, FormDialog, SmartgnSelect, EmptyState, LoadingState, MatSelectModule, CurrencyPipe, DatePipe, RouterLink, MatIcon, TranslatePipe],
@@ -54,14 +56,22 @@ export class SubscriptionPage implements OnInit {
   ngOnInit(): void {
     this.store.load();
     this.methodsStore.load();
+    const resume = sessionStorage.getItem(resumeSandboxCheckout) === 'true';
+    sessionStorage.removeItem(resumeSandboxCheckout);
     this.api.sandboxFeatures().subscribe({
       next: ({ enabled, cardEnrollmentEnabled }) => {
         this.sandbox.set(enabled);
         this.cardEnrollment.set(cardEnrollmentEnabled);
+        if (resume && enabled) this.showActivationForm.set(true);
         this.checkingProvider.set(false);
       },
       error: () => { this.providerError.set(true); this.checkingProvider.set(false); },
     });
+  }
+
+  protected reopenSandbox(): void {
+    sessionStorage.setItem(resumeSandboxCheckout, 'true');
+    window.location.reload();
   }
 
   protected sandboxCardSaved(): void {
