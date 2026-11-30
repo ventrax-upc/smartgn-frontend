@@ -35,6 +35,7 @@ export class SubscriptionPage implements OnInit {
   protected readonly saving = this.store.saving;
   protected readonly error = this.store.error;
   protected readonly sandbox = signal(false);
+  protected readonly cardEnrollment = signal(false);
   protected readonly checkingProvider = signal(true);
   protected readonly providerError = signal(false);
   protected readonly methodsLoading = this.methodsStore.loading;
@@ -53,8 +54,12 @@ export class SubscriptionPage implements OnInit {
   ngOnInit(): void {
     this.store.load();
     this.methodsStore.load();
-    this.api.sandboxAvailable().subscribe({
-      next: (enabled) => { this.sandbox.set(enabled); this.checkingProvider.set(false); },
+    this.api.sandboxFeatures().subscribe({
+      next: ({ enabled, cardEnrollmentEnabled }) => {
+        this.sandbox.set(enabled);
+        this.cardEnrollment.set(cardEnrollmentEnabled);
+        this.checkingProvider.set(false);
+      },
       error: () => { this.providerError.set(true); this.checkingProvider.set(false); },
     });
   }

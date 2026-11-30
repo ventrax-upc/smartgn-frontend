@@ -1009,6 +1009,8 @@
     "linked": "Punto de suministro vinculado. Ya puedes asignar un instalador."
   },
   "niubiz": {
+    "sandboxOneTime": "El pago en Sandbox cubre un mes. Ingresa tu tarjeta de prueba en Niubiz antes de confirmar el pago. La tarjeta se usa solo para este pago.",
+    "enrollmentUnavailable": "Este comercio Sandbox no puede guardar tarjetas reutilizables. Puedes ingresar una tarjeta de prueba al pagar Pro desde Suscripción.",
     "savedPaymentPending": "Se solicitó el pago. Pro se activará cuando se confirme.",
     "installationSteps": "Si hiciste la solicitud en la landing, registra tu inmueble y punto de suministro para que Operaciones vincule la solicitud, asigne un instalador y complete el trabajo.",
     "sandbox": "Niubiz Sandbox · Solo tarjetas de prueba",

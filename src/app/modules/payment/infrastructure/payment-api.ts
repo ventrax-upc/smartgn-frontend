@@ -39,10 +39,13 @@ export class PaymentApi {
   private readonly orderAssembler = inject(PaymentOrderAssembler);
   private readonly base = environment.apiUrl;
 
-  sandboxAvailable(): Observable<boolean> {
-    return this.http.get<{ enabled: boolean }>(`${this.base}/subscriptions/pro/sandbox`).pipe(
-      map(({ enabled }) => enabled),
-      catchError((err) => err.status === 404 ? of(false) : throwError(() => err)),
+  sandboxFeatures(): Observable<{ enabled: boolean; cardEnrollmentEnabled: boolean }> {
+    return this.http.get<{ enabled: boolean; cardEnrollmentEnabled: boolean }>(
+      `${this.base}/subscriptions/pro/sandbox`,
+    ).pipe(
+      catchError((err) => err.status === 404
+        ? of({ enabled: false, cardEnrollmentEnabled: false })
+        : throwError(() => err)),
     );
   }
 
